@@ -1,0 +1,336 @@
+<!-- ════════════════════════════════════════════════════════════════════
+     TOPLU İŞLEM ÇUBUĞU (Floating Action Bar)
+     Sayfanın altına sabitlenir. JS ile display:flex / display:none yapılır.
+     İçindeki seçili sayaç, sekme değiştiğinde otomatik sıfırlanır.
+════════════════════════════════════════════════════════════════════ -->
+<div id="topluIslemBar"
+     style="display:none;
+            position:fixed; bottom:0; left:0; right:0;
+            background:var(--bg-panel);
+            padding:15px 30px;
+            box-shadow:0 -5px 20px rgba(0,0,0,0.5);
+            z-index:1000;
+            border-top:2px solid var(--primary);
+            justify-content:space-between;
+            align-items:center;
+            animation:slideUp 0.25s ease-out;">
+
+    <!-- Sol: Kaç kayıt seçildi -->
+    <div style="display:flex; align-items:center; gap:20px;">
+        <div style="background:rgba(14,165,233,0.1); color:var(--info);
+                    padding:10px 20px; border-radius:8px; font-weight:bold;
+                    font-size:16px; border:1px solid var(--info);">
+            <span id="secilenSayac" style="font-size:20px; font-weight:900;">0</span>
+            &nbsp;Kayıt Seçildi
+        </div>
+        <span style="color:var(--text-muted); font-size:13px;">
+            Toplu olay yönetimi modu aktif. Filtreleme sonuçlarını seçip işlem yapabilirsiniz.
+        </span>
+    </div>
+
+    <!-- Sağ: Aksiyon butonları -->
+    <div style="display:flex; gap:12px;">
+        <!-- Hızlı aksiyonlar (Modal açmadan doğrudan uygular) -->
+        <button class="btn btn-yesil"
+                style="padding:10px 18px; font-size:12px;"
+                onclick="topluHizliUygula('Çözüldü')"
+                title="Seçilenleri anında Çözüldü olarak işaretle">
+            ✅ Çözüldü Yap
+        </button>
+        <button class="btn btn-turuncu"
+                style="padding:10px 18px; font-size:12px;"
+                onclick="topluHizliUygula('Kabul Edildi')"
+                title="Seçilenleri Risk Kabulü olarak işaretle">
+            ⚠️ Risk Kabulü
+        </button>
+
+        <!-- Detaylı aksiyon modal'ı -->
+        <button class="btn btn-mor"
+                style="padding:10px 18px; font-size:12px;"
+                onclick="topluModalAc()">
+            🪄 Detaylı Aksiyon
+        </button>
+
+        <!-- Seçimi kaldır -->
+        <button class="btn"
+                style="padding:10px 18px; font-size:12px;
+                       background:var(--bg-dark); color:var(--text-muted);
+                       border:1px solid var(--border-color);"
+                onclick="topluIslemKapat()">
+            ✖ İptal
+        </button>
+    </div>
+</div>
+
+
+<!-- ════════════════════════════════════════════════════════════════════
+     TOPLU AKSİYON MODAL'I
+     Her alan varsayılan olarak "DEGISMEZ" gelir. Kullanıcı değiştirmediği
+     alanlar backend tarafında güncellenmez.
+════════════════════════════════════════════════════════════════════ -->
+<div id="topluModal" class="modal">
+    <div class="modal-icerik" style="width:560px; max-width:95%;">
+
+        <!-- Başlık -->
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+            <div>
+                <h3 style="margin:0 0 4px 0; color:var(--primary); font-size:20px;">
+                    🪄 Toplu Olay Yönetimi
+                </h3>
+                <p style="margin:0; font-size:12px; color:var(--text-muted);">
+                    Seçilen <b id="topluModalSayac" style="color:var(--info);">0</b> kayda
+                    aşağıdaki kurallar uygulanır. "DEGISMEZ" bıraktığınız alanlar güncellenmez.
+                </p>
+            </div>
+            <span class="kapat" onclick="modalKapat('topluModal')">&times;</span>
+        </div>
+
+       <form id="topluAksiyonForm" onsubmit="topluKaydet(event)">
+            <input type="hidden" id="toplu_csrf" name="csrf_token" value="{{ csrf_token() }}">
+
+            <div class="form-satir" style="margin-bottom:14px;">
+                <label style="font-size:12px; font-weight:700; color:var(--text-muted);
+                               text-transform:uppercase; letter-spacing:1px; display:block; margin-bottom:6px;">
+                    Yeni Olay Durumu
+                </label>
+                <select id="toplu_durum" style="width:100%; box-sizing:border-box;">
+                    <option value="DEGISMEZ" selected>— Mevcut durumu koru —</option>
+                    <option value="Açık">🚨 Müdahale Bekliyor (Açık)</option>
+                    <option value="Çözüldü">✅ Kapatıldı / Çözüldü</option>
+                    <option value="Kabul Edildi">⚠️ Kabul Edildi (Risk Kabulü)</option>
+                    <option value="False Positive">🚫 Yalancı Pozitif (False Positive)</option>
+                </select>
+            </div>
+
+            <!-- Yeni Risk -->
+            <div class="form-satir" style="margin-bottom:14px;">
+                <label style="font-size:12px; font-weight:700; color:var(--text-muted);
+                               text-transform:uppercase; letter-spacing:1px; display:block; margin-bottom:6px;">
+                    Yeni Risk Seviyesi
+                </label>
+                <select id="toplu_risk" style="width:100%; box-sizing:border-box;">
+                    <option value="DEGISMEZ" selected>— Mevcut riski koru —</option>
+                    <option value="🚨 TEHLİKE (CVE)">🚨 TEHLİKE (CVE)</option>
+                    <option value="⚠️ KRİTİK">⚠️ KRİTİK</option>
+                    <option value="ℹ️ BİLGİ">ℹ️ BİLGİ</option>
+                    <option value="Güvenli">✅ Güvenli</option>
+                </select>
+            </div>
+
+            <!-- Yeni Etiket -->
+            <div class="form-satir" style="margin-bottom:14px;">
+                <label style="font-size:12px; font-weight:700; color:var(--text-muted);
+                               text-transform:uppercase; letter-spacing:1px; display:block; margin-bottom:6px;">
+                    Yeni Etiket <span style="font-weight:400; text-transform:none;">(boş bırakırsan korunur)</span>
+                </label>
+                <div style="display:flex; gap:8px;">
+                    <input type="text" id="toplu_etiket"
+                           style="flex:1; box-sizing:border-box;"
+                           placeholder="Örn: DMZ Sunucuları, Kat-2...">
+                    <button type="button" class="btn btn-kucuk"
+                            style="background:var(--bg-dark); border:1px solid var(--danger);
+                                   color:var(--danger); white-space:nowrap; padding:8px 12px;"
+                            onclick="document.getElementById('toplu_etiket').value='__TEMIZLE__'"
+                            title="Etiketleri tamamen sil">
+                        🗑️ Etiketi Sil
+                    </button>
+                </div>
+                <span style="font-size:11px; color:var(--text-muted); margin-top:4px; display:block;">
+                    "Etiketi Sil" butonuna basarsan mevcut etiketler silinir.
+                </span>
+            </div>
+
+            <!-- Not -->
+            <div class="form-satir" style="margin-bottom:20px;">
+                <label style="font-size:12px; font-weight:700; color:var(--text-muted);
+                               text-transform:uppercase; letter-spacing:1px; display:block; margin-bottom:6px;">
+                    Toplu Olay Notu <span style="font-weight:400; text-transform:none;">(opsiyonel)</span>
+                </label>
+                <textarea id="toplu_not" rows="3"
+                          style="width:100%; box-sizing:border-box; resize:vertical;"
+                          placeholder="Seçili olaylara eklenecek not... (boş bırakılabilir)"></textarea>
+            </div>
+
+            <!-- Submit -->
+            <button type="submit" id="topluKaydetBtn"
+                    class="btn btn-yesil"
+                    style="width:100%; padding:14px; font-size:14px; letter-spacing:1px;">
+                💾 SEÇİLEN KAYITLARA UYGULA
+            </button>
+        </form>
+
+        <!-- Sonuç mesajı (JS ile doldurulur) -->
+        <div id="topluSonucMesaj" style="display:none; margin-top:14px; padding:12px 16px;
+             border-radius:8px; font-size:13px; font-weight:600;">
+        </div>
+    </div>
+</div>
+
+
+<!-- ════════════════════════════════════════════════════════════════════
+     Diğer mevcut modallar buraya devam eder (aksiyonModal, cveModal vb.)
+════════════════════════════════════════════════════════════════════ -->
+
+<div id="aksiyonModal" class="modal">
+    <div class="modal-icerik">
+        <span class="kapat" onclick="modalKapat('aksiyonModal')">&times;</span>
+        <h3 style="margin-top:0; color:var(--primary);">📝 Zafiyet / Servis Aksiyonu</h3>
+        <div id="basit_akilli_aciklama" style="margin-top:15px;"></div>
+        <form action="{{ url_for('reports.aksiyon_kaydet') }}" method="POST" style="margin-top:15px;">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="hedef_ip"   id="basit_ip">
+            <input type="hidden" name="hedef_port" id="basit_port">
+            <div class="form-satir">
+                <label>Risk Seviyesi:</label>
+               <select name="risk_seviyesi" id="basit_form_risk" required>
+                <option value="Güvenli">Güvenli</option>
+                <option value="✅ GÜVENLİ">✅ GÜVENLİ</option>
+                <option value="ℹ️ BİLGİ">ℹ️ BİLGİ</option>
+                <option value="⚠️ KRİTİK">⚠️ KRİTİK</option>
+                <option value="🚨 TEHLİKE (CVE)">🚨 TEHLİKE (CVE)</option>
+            </select>
+</div>
+            <div class="form-satir">
+                <label>Durum:</label>
+                <select name="islem_durumu" id="basit_form_durum" required>
+                    <option value="Açık">🚨 Analiz Bekliyor (Açık)</option>
+                    <option value="Kabul Edildi">⚠️ Kabul Edildi (Risk Kabulü)</option>
+                    <option value="False Positive">🚫 Yalancı Pozitif (False Positive)</option>
+                    <option value="Çözüldü">✅ Kapatıldı / Çözüldü</option>
+                </select>
+            </div>
+            <div class="form-satir">
+                <label>Cihaz Etiketi:</label>
+                <input type="text" name="hedef_etiket" id="basit_form_etiket">
+            </div>
+            <div class="form-satir">
+                <label>Aksiyona Ait Teknik Notlar:</label>
+                <textarea name="islem_notu" rows="4"
+                          placeholder="Örn: Veritabanı portu, firewall üzerinden sadece lokal erişime kısıtlandı.">
+                </textarea>
+            </div>
+            <button type="submit" class="btn btn-yesil" style="width:100%; padding:12px; margin-top:10px;">
+                💾 Aksiyonu Kaydet
+            </button>
+        </form>
+    </div>
+</div>
+
+<div id="cveModal" class="modal">
+    <div class="modal-icerik" style="width:650px; max-width:95%;">
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:20px;">
+            <div>
+                <h3 style="color:var(--danger); margin:0 0 5px 0; font-size:22px;
+                            display:flex; align-items:center; gap:10px;">
+                    🚨 Kritik Zafiyet Yönetimi
+                    <button class="btn btn-mor btn-kucuk" onclick="cvssSkoCek()" id="btn_cvss_cek"
+                            type="button" style="padding:4px 10px; font-size:11px;">📊 CVSS Skoru</button>
+                </h3>
+                <span id="cve_baslik" style="font-family:'Consolas',monospace;
+                      color:var(--text-muted); font-size:14px;"></span>
+            </div>
+            <span class="kapat" onclick="modalKapat('cveModal')" style="font-size:28px;">&times;</span>
+        </div>
+
+        <form action="{{ url_for('reports.aksiyon_kaydet') }}" method="POST" style="margin-top:15px;">
+            <input type="hidden" name="csrf_token"    value="{{ csrf_token() }}">
+            <input type="hidden" name="hedef_ip"      id="cve_form_ip">
+            <input type="hidden" name="hedef_port"    id="cve_form_port">
+            <input type="hidden" name="risk_seviyesi" id="cve_form_risk_gizli">
+
+            <div id="akilli_aciklama"></div>
+
+            <div style="background:var(--bg-dark); padding:15px; border-radius:8px;
+                        margin-top:15px; border:1px solid var(--border-color);">
+                <div class="form-satir" style="display:flex; gap:15px;">
+                    <div style="flex:1;">
+                        <label>Durum:</label>
+                        <select name="islem_durumu" id="cve_form_durum" required
+                                style="border-color:var(--warning);">
+                            <option value="Açık">⚠️ Açık / Müdahale Bekliyor</option>
+                            <option value="Çözüldü">✅ Çözüldü</option>
+                            <option value="Risk Kabul Edildi">📄 Risk Kabul Edildi</option>
+                            <option value="Yalancı Pozitif (FP)">❌ Yalancı Pozitif (False Pozitive)</option>
+                        </select>
+                    </div>
+                    <div style="flex:1;">
+                        <label>Risk Skoru:</label>
+                        <input type="text" id="cve_form_risk_gosterge" disabled
+                               style="background:rgba(239,68,68,0.1); color:var(--danger); font-weight:bold;">
+                    </div>
+                </div>
+                <div class="form-satir">
+                    <label>Zafiyet Etiketi (Kategori):</label>
+                    <input type="text" name="hedef_etiket" id="cve_form_etiket"
+                           placeholder="Örn: Kritik Sunucu">
+                </div>
+                <div class="form-satir">
+                    <label>İzolasyon ve Yama Notları:</label>
+                    <textarea name="islem_notu" rows="4"
+                              placeholder="Servis durduruldu, vendor yaması bekleniyor..."></textarea>
+                </div>
+                <button type="submit" class="btn btn-kirmizi"
+                        style="width:100%; padding:14px; font-size:14px; letter-spacing:1px;">
+                    🛡️ AKSİYONU VE NOTU KAYDET
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div id="adminSifreModal" class="modal">
+    <div class="modal-icerik" style="width:400px;">
+        <span class="kapat" onclick="modalKapat('adminSifreModal')">&times;</span>
+        <h3 style="margin-top:0; color:var(--warning); text-align:center;">🔑 Acil Şifre Sıfırlama</h3>
+        <form action="{{ url_for('auth.admin_sifre_sifirla') }}" method="POST" style="margin-top:15px;">
+            <input type="hidden" name="csrf_token"         value="{{ csrf_token() }}">
+            <input type="hidden" name="hedef_id"           id="admin_sifre_hedef_id">
+            <input type="hidden" name="hedef_kullanici"    id="admin_sifre_hedef_kadi">
+            <div style="margin-bottom:15px; text-align:center;">
+                <span style="font-size:13px; color:var(--text-main); font-weight:bold;"
+                      id="hedef_personel_isim"></span>
+            </div>
+            <label style="font-size:11px; color:var(--text-muted);">Yeni Şifre:</label>
+            <input type="password" name="yeni_sifre" required
+                   style="width:100%; box-sizing:border-box; padding:10px; margin-bottom:20px;">
+            <button type="submit" class="btn btn-mor" style="width:100%; padding:14px;">
+                🚀 SIFIRLA
+            </button>
+        </form>
+    </div>
+</div>
+
+<div id="dedektifModal" class="modal">
+    <div class="modal-icerik" style="width:700px; max-width:95%;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+            <h3 style="color:var(--warning); margin:0; font-size:22px;">🕵️‍♂️ Ağ Değişim Dedektifi</h3>
+            <span class="kapat" onclick="modalKapat('dedektifModal')">&times;</span>
+        </div>
+        <div id="dedektif_sonuc_alani" style="max-height:400px; overflow-y:auto; padding-right:10px;">
+            <div style="text-align:center; color:var(--text-muted); padding:20px;">
+                <i>Analiz ediliyor... ⏳</i>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="profilModal" class="modal">
+    <div class="modal-icerik" style="width:450px;">
+        <span class="kapat" onclick="document.getElementById('profilModal').style.display='none'">&times;</span>
+        <h3 style="margin-top:0; color:var(--primary);">👤 Profil Ayarları</h3>
+        <form action="{{ url_for('auth.profil_guncelle') }}" method="POST" style="margin-top:15px;">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <label>Kullanıcı Adı:</label>
+            <input type="text" name="profil_kullanici"
+                   value="{{ session.get('kullanici_adi', '') }}" required
+                   style="width:100%; box-sizing:border-box; margin-bottom:10px;">
+            <label>Mevcut Şifre (Zorunlu):</label>
+            <input type="password" name="eski_sifre" required
+                   style="width:100%; box-sizing:border-box; margin-bottom:10px;">
+            <label>Yeni Şifre:</label>
+            <input type="password" name="profil_sifre"
+                   style="width:100%; box-sizing:border-box; margin-bottom:15px;">
+            <button type="submit" class="btn btn-yesil" style="width:100%;">💾 Kaydet</button>
+        </form>
+    </div>
+</div>

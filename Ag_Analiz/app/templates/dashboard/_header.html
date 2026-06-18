@@ -1,0 +1,45 @@
+<div class="mobil-baslik">
+    <h2 class="mobil-logo">TorunNet SOC</h2>
+    <button class="hamburger-btn" onclick="mobilMenuAc()">☰</button>
+</div>
+
+<button class="theme-toggle-top" onclick="toggleTheme()" id="themeIconBtn" title="Temayı Değiştir">☀️</button>
+
+<div class="sag-ust-menu">
+    <button class="profil-btn" onclick="profilDropdownAc(event)" title="Profil Menüsü">👤</button>
+    <div class="profil-dropdown" id="profilDropdown">
+        <div class="dropdown-baslik">
+            <strong style="display:block; color:var(--text-main); font-size:14px;">
+                {{ session.get('kullanici_adi', 'Misafir') }}
+            </strong>
+            <span style="color:var(--primary); font-size:11px; font-weight:900; letter-spacing:1px; text-transform:uppercase;">
+                {{ session.get('rol', 'Bilinmiyor') }}
+            </span>
+        </div>
+        <a href="#" class="dropdown-item" onclick="document.getElementById('profilModal').style.display='flex'; profilDropdownAc(event);">👤 Profil Bilgileri</a>
+        <a href="{{ url_for('auth.cikis_yap') }}" class="dropdown-item" style="color: var(--danger); border-top: 1px solid var(--border-color);">🚪 Çıkış Yap</a>
+    </div>
+</div>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+        {% for category, message in messages %}
+            {% if category == 'success' or category == 'info' %}
+            <div style="background: rgba(16, 185, 129, 0.1); border-left: 4px solid var(--success); color: var(--success); padding: 15px; margin-bottom: 20px; border-radius: 4px;">
+                <b>BİLGİ:</b> {{ message }}
+            </div>
+            {% else %}
+            <div style="background: rgba(239, 68, 68, 0.1); border-left: 4px solid var(--danger); color: var(--danger); padding: 15px; margin-bottom: 20px; border-radius: 4px;">
+                <b>HATA:</b> {{ message }}
+            </div>
+            {% endif %}
+        {% endfor %}
+    {% endif %}
+{% endwith %}
+
+{% if mesaj %}
+<div style="background: rgba(16, 185, 129, 0.1); border-left: 4px solid var(--success); color: var(--success); padding: 15px; margin-bottom: 20px; border-radius: 4px;"><b>BİLGİ:</b> {{ mesaj }}</div>
+{% endif %}
+{% if hata %}
+<div style="background: rgba(239, 68, 68, 0.1); border-left: 4px solid var(--danger); color: var(--danger); padding: 15px; margin-bottom: 20px; border-radius: 4px;"><b>HATA:</b> {{ hata }}</div>
+{% endif %}

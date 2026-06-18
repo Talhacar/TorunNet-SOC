@@ -1,0 +1,99 @@
+<div id="TabTarama" class="tab-icerik">
+    {% if oto_ayar and oto_ayar.get('aktif') %}
+    <div class="global-panel" style="background: rgba(139, 92, 246, 0.1); border-color: #8B5CF6; display: flex; justify-content: space-between; align-items: center; padding: 15px 30px;">
+        <div>
+            <h3 style="margin: 0 0 5px 0; color: #8B5CF6;">🌙 Gece Nöbetçisi Aktif!</h3>
+            <span style="font-size: 13px; color: var(--text-main);">
+                Hedef: <b style="color: var(--primary);">{{ oto_ayar.get('ip') }}</b> | 
+                Saat <b style="color: var(--warning);">{{ oto_ayar.get('saat') }}</b>'te 
+                {% if oto_ayar.get('tekrar') == 'her_gece' %}her gün{% else %}sadece 1 kere{% endif %} taranacak.
+            </span>
+        </div>
+        <form action="{{ url_for('scanner.oto_iptal') }}" method="POST" style="margin: 0;">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="btn btn-kirmizi btn-kucuk" style="padding: 10px 20px;">🛑 Nöbeti İptal Et</button>
+        </form>
+    </div>
+    {% endif %}
+
+    <div class="global-panel">
+        <div style="flex: 1;">
+            <h3 style="margin-top:0; color: var(--primary);">Yeni Tarama Başlat</h3>
+            <form id="taramaFormu" onsubmit="taramaBaslatJS(event)">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                
+                <div class="form-satir">
+                    <label>Hedef Ağ / IP :</label>
+                    <input type="text" id="gercek_hedef_ip" name="hedef_ip" placeholder="Örn: 192.168.1.1 veya 10.36.62.0/24" required oninput="nmapKutusunaIsle()">
+                </div>
+                <div class="form-satir">
+                    <label>Cihaz Grubu :</label>
+                    <input type="text" name="cihaz_etiketi" placeholder="Örn: Kat-2, Sunucular">
+                </div>
+                <div class="form-satir">
+                    <label>Tarama Tipi :</label>
+                    <select id="profil_input" name="profil_ismi" onchange="nmapKutusunaIsle(this.value)">
+                        <option value="-sT -sV -T4 -n -Pn --open" selected>🎯 Standart Port Taraması (En Sık Kullanılan 1000 Port)</option>
+                        <option value="-sT -p- -sV -T4 -n -Pn --open">🔍 Derin Port Taraması (Tüm 65.535 Port)</option>
+                        <option value="-sT -p 135,139,445,3389 -sV --script smb-vuln* -T4 -n -Pn --open">🛡️ Kilit Portlar & Fidye Yazılımı (135, 139, 445, 3389)</option>
+                        <option value="-sT -sV --script vuln -T3 -n -Pn --open">🚨 Gelişmiş Zafiyet Taraması</option>
+                    </select>
+                </div>
+                
+                <div class="form-satir" style="background: rgba(159, 18, 57, 0.05); padding: 12px; border-radius: 8px; border-left: 3px solid var(--primary); margin-top: 20px;">
+                    <label style="color: var(--primary);">Nmap Komutu :</label>
+                    <input type="text" name="ozel_komut" id="ozel_komut_input" value="-sT -sV -T4 -n -Pn --open" required style="font-family: 'Consolas', monospace; color: var(--success); font-weight: bold; border: 1px solid var(--primary);">
+                </div>
+                
+                <div style="background: rgba(139, 92, 246, 0.05); padding: 15px; border-radius: 8px; border: 1px dashed #8B5CF6; margin-top: 15px; display: flex; align-items: center; gap: 15px; flex-wrap: wrap;">
+                    <input type="checkbox" id="oto_tarama_check" name="otomatik_tarama" value="true" style="width: 20px; height: 20px; cursor: pointer;" onchange="otoTaramaGorselGuncelle(this)" {% if oto_ayar and oto_ayar.get('aktif') %}checked{% endif %}>
+                    <div style="flex: 1; min-width: 200px;">
+                        <h4 style="margin: 0; color: #8B5CF6; font-size: 14px;">🤖 Otonom Tarama Zamanlama</h4>
+                        <span style="font-size: 11px; color: var(--text-muted);">Ağı belirlenen saatte otomatik tarar.</span>
+                    </div>
+                    
+                    {% if oto_ayar and oto_ayar.get('aktif') %}
+        <div id="oto_saat_kapsayici" style="display: flex; gap: 10px;">
+        {% else %}
+        <div id="oto_saat_kapsayici" style="display: none; gap: 10px;">
+        {% endif %}
+            <input type="time" name="otomatik_saat" id="otomatik_saat" value="{{ oto_ayar.get('saat') if (oto_ayar and oto_ayar.get('aktif')) else '03:00' }}" style="padding: 8px 12px; border-radius: 6px; border: 1px solid #8B5CF6;">
+            <select name="otomatik_tekrar" id="otomatik_tekrar" style="padding: 8px 12px; border-radius: 6px; border: 1px solid #8B5CF6;">
+                <option value="tek" {% if not oto_ayar or oto_ayar.get('tekrar') != 'her_gece' %}selected{% endif %}>Sadece 1 Kere</option>
+                <option value="her_gece" {% if oto_ayar and oto_ayar.get('tekrar') == 'her_gece' %}selected{% endif %}>Her Gün Tekrarla</option>
+            </select>
+        </div>
+                </div>
+                
+                <div style="margin-top: 25px;">
+                    {% if oto_ayar and oto_ayar.get('aktif') %}
+                    <button type="submit" class="btn btn-mor" id="btnTara">🌙 GÖREVİ GÜNCELLE</button>
+                    {% else %}
+                    <button type="submit" class="btn btn-mavi" id="btnTara">🚀 TARAMAYI BAŞLAT</button>
+                    {% endif %}
+                    <button type="button" class="btn btn-kirmizi" id="btnIptal" style="display:none;" onclick="taramaDurdurJS()">🛑 TARAMAYI DURDUR</button>
+                </div>
+            </form>
+            
+            <div style="margin-top: 35px; padding-top: 20px; border-top: 1px solid var(--border-color);">
+                <div id="canli_tarama_bilgisi" style="display: none; background: rgba(14, 165, 233, 0.05); border: 1px solid var(--info); padding: 12px; border-radius: 6px; margin-bottom: 15px; border-left: 4px solid var(--info);">
+                    <span style="color: var(--info); font-weight: bold; font-size: 13px;">🎯 Hedef IP:</span> <span id="lbl_aktif_hedef" style="color: var(--text-main); font-weight: bold; margin-right: 25px;">-</span>
+                    <span style="color: var(--info); font-weight: bold; font-size: 13px;">⚙️ Tarama Tipi:</span> <span id="lbl_aktif_profil" style="color: var(--text-main); font-weight: bold; font-size: 12px;">-</span>
+                </div>
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                    <span id="asama-metni" style="color: var(--text-muted); font-size: 13px; font-weight: bold;">Sistem Hazır...</span>
+                    <span id="yuzde-metni" style="color: var(--primary); font-size: 16px; font-weight: 900;">%0</span>
+                </div>
+                <div class="prog-kapsayici"><div class="prog-dolu" id="progress-fill" style="width: 0%;"></div></div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="global-panel" style="display: block;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+            <h3 style="color: var(--success); margin: 0; font-family: 'Consolas', monospace;">>_ Sistem Logları / SSE Client</h3>
+            <button onclick="document.getElementById('canli-terminal').innerText='Log temizlendi...'" style="background: transparent; border: 1px solid var(--border-color); color: var(--text-muted); padding: 4px 10px; border-radius: 4px; font-size: 11px; cursor: pointer;">🗑️ Temizle</button>
+        </div>
+        <div id="canli-terminal">{{ tarama_sonucu if tarama_sonucu else 'Sistem logları burada görüntülenecektir...' }}</div>
+    </div>
+</div>

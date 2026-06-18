@@ -1,0 +1,93 @@
+{#
+  TorunNet SOC — Çözüm Reçeteleri Sekmesi (_tab_cozum.html)
+  v5.2 — Cyber Threat Intelligence Playbook Hub
+#}
+<div id="TabCozum" class="tab-icerik">
+    <div style="display: flex; gap: 20px; flex-wrap: wrap; margin-bottom: 25px;">
+        
+        {# Sol Panel: Kritik Bulgu Reçeteleri #}
+        <div class="global-panel" style="flex: 1.2; min-width: 350px; padding: 22px;">
+            <h3 style="color: var(--danger); margin-top:0; border-bottom: 1px solid var(--border-color); padding-bottom: 12px; font-size: 16px; text-transform: uppercase; letter-spacing: 0.5px;">
+                💥 Kritik Tehdit Müdahale Reçeteleri (Top Playbooks)
+            </h3>
+            <p style="font-size: 12.5px; color: var(--text-muted); margin-bottom: 18px;">
+                Aşağıdaki kritik zafiyet şablonlarına tıklayarak kurumsal kapatma reçetelerini, yama yollarını ve siber istihbarat detaylarını anında açabilirsiniz.
+            </p>
+
+            <div style="max-height: 480px; overflow-y: auto; padding-right: 8px; display: flex; flex-direction: column; gap: 12px;">
+                
+                <div class="kart" style="text-align: left; margin: 0; cursor: pointer; border-left: 4px solid var(--danger); background: rgba(239, 68, 68, 0.02); padding: 14px; border-radius: 6px; transition: transform 0.2s;" 
+                     onclick="if(typeof window.akilliCozumUret === 'function') { window.akilliCozumUret('445', 'SMB', 'MS17-010', '🚨 TEHLİKE (CVE)'); document.getElementById('cveModal').style.display='flex'; }">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
+                        <span style="color: var(--danger); font-weight: 800; font-family: 'Consolas', monospace; font-size: 13.5px;">MS17-010 (EternalBlue)</span>
+                        <span class="etiket-rozet" style="background: var(--danger); color: #fff; font-size: 9px; padding: 2px 6px;">PORT 445</span>
+                    </div>
+                    <div style="font-size: 12px; color: var(--text-main); font-weight: 600;">SMBv1 Uzaktan Kod Yürütme (RCE) Açığı</div>
+                    <div style="font-size: 11.5px; color: var(--text-muted); margin-top: 4px;">WannaCry ve benzeri fidye yazılımlarının (Ransomware) fabrika iç ağına sızmak için kullandığı birincil kapıdır.</div>
+                </div>
+
+                <div class="kart" style="text-align: left; margin: 0; cursor: pointer; border-left: 4px solid var(--danger); background: rgba(239, 68, 68, 0.02); padding: 14px; border-radius: 6px; transition: transform 0.2s;" 
+                     onclick="if(typeof window.akilliCozumUret === 'function') { window.akilliCozumUret('ZAFİYET', 'Apache', 'CVE-2021-44228', '🚨 TEHLİKE (CVE)'); document.getElementById('cveModal').style.display='flex'; }">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
+                        <span style="color: var(--danger); font-weight: 800; font-family: 'Consolas', monospace; font-size: 13.5px;">Log4Shell (CVE-2021-44228)</span>
+                        <span class="etiket-rozet" style="background: var(--danger); color: #fff; font-size: 9px; padding: 2px 6px;">JAVA VULN</span>
+                    </div>
+                    <div style="font-size: 12px; color: var(--text-main); font-weight: 600;">Apache Log4j JNDI Enjeksiyonu</div>
+                    <div style="font-size: 11.5px; color: var(--text-muted); margin-top: 4px;">Java tabanlı loglama kütüphanesi kullanan web sunucularında, saldırganın tek bir HTTP isteğiyle tam yetki almasını sağlar.</div>
+                </div>
+
+                <div class="kart" style="text-align: left; margin: 0; cursor: pointer; border-left: 4px solid var(--warning); background: rgba(245, 158, 11, 0.02); padding: 14px; border-radius: 6px; transition: transform 0.2s;" 
+                     onclick="if(typeof window.akilliCozumUret === 'function') { window.akilliCozumUret('3389', 'RDP', 'Uzak Masaüstü', '⚠️ KRİTİK'); document.getElementById('cveModal').style.display='flex'; }">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
+                        <span style="color: var(--warning); font-weight: 800; font-family: 'Consolas', monospace; font-size: 13.5px;">Açık RDP Portu Gürültüsü</span>
+                        <span class="etiket-rozet" style="background: var(--warning); color: #fff; font-size: 9px; padding: 2px 6px;">PORT 3389</span>
+                    </div>
+                    <div style="font-size: 12px; color: var(--text-main); font-weight: 600;">Uzak Masaüstü Brute-Force Hedefi</div>
+                    <div style="font-size: 11.5px; color: var(--text-muted); margin-top: 4px;">Dış internete kontrolsüz bırakılan RDP servisleri, hacker botları tarafından saniyede binlerce parola denemesi (Kaba Kuvvet) saldırısına maruz kalır.</div>
+                </div>
+
+                <div class="kart" style="text-align: left; margin: 0; cursor: pointer; border-left: 4px solid var(--warning); background: rgba(245, 158, 11, 0.02); padding: 14px; border-radius: 6px; transition: transform 0.2s;" 
+                     onclick="if(typeof window.akilliCozumUret === 'function') { window.akilliCozumUret('22', 'SSH', 'Zayıf Kimlik Doğrulama', '⚠️ KRİTİK'); document.getElementById('cveModal').style.display='flex'; }">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
+                        <span style="color: var(--warning); font-weight: 800; font-family: 'Consolas', monospace; font-size: 13.5px;">Güvenli Olmayan SSH Servisi</span>
+                        <span class="etiket-rozet" style="background: var(--warning); color: #fff; font-size: 9px; padding: 2px 6px;">PORT 22</span>
+                    </div>
+                    <div style="font-size: 12px; color: var(--text-main); font-weight: 600;">Parola Tabanlı Linux Girişleri</div>
+                    <div style="font-size: 11.5px; color: var(--text-muted); margin-top: 4px;">SSH konfigürasyonunda 'PermitRootLogin' açık bırakıldığında, sunucu çekirdeği doğrudan istismara açık hale gelir.</div>
+                </div>
+            </div>
+        </div>
+
+        {# Sağ Panel: Kurumsal Bilgi Bankası (Nessus/Qualys Prensipleri) #}
+        <div class="global-panel" style="flex: 1.5; min-width: 400px; background: rgba(14, 165, 233, 0.03); border-color: var(--info); padding: 22px;">
+            <h3 style="color: var(--info); margin-top:0; border-bottom: 1px solid var(--border-color); padding-bottom: 12px; font-size: 16px; text-transform: uppercase; letter-spacing: 0.5px;">
+                📚 Torun Metal Kurumsal Siber Savunma Kılavuzu
+            </h3>
+            <p style="color: var(--text-main); line-height: 1.6; font-size: 14px; font-weight: 600; margin-top: 15px;">
+                Uluslararası NIST ve ISO 27001 Standartlarına Göre Ağ Sıkılaştırma (Hardening) Esasları:
+            </p>
+            
+            <div style="display: flex; flex-direction: column; gap: 15px; margin-top: 15px;">
+                <div style="background: var(--bg-dark); padding: 12px 16px; border-radius: 6px; border-left: 3px solid var(--info);">
+                    <b style="color: var(--info); display: block; margin-bottom: 4px; font-size: 13px;">1. En Az Ayrıcalık Prensibi (Principle of Least Privilege - PoLP)</b>
+                    <span style="color: var(--text-muted); font-size: 12.5px; line-height: 1.5; display: block;">Fabrika sahasındaki makinelere, metal tartı otomasyonlarına ve operatör bilgisayarlarına sadece görevlerini yürütebilecekleri minimum yetkiler verilmeli, yetkisiz servis çalıştırma hakları engellenmelidir.</span>
+                </div>
+
+                <div style="background: var(--bg-dark); padding: 12px 16px; border-radius: 6px; border-left: 3px solid var(--info);">
+                    <b style="color: var(--info); display: block; margin-bottom: 4px; font-size: 13px;">2. Proaktif Yama Yönetimi (Patch Management)</b>
+                    <span style="color: var(--text-muted); font-size: 12.5px; line-height: 1.5; display: block;">İşletim sistemleri, endüstriyel kamera yazılımları ve kritik ağ switch'lerinin firmware güncellemeleri, TorunNet SOC paneli bulguları doğrultusunda düzenli bir takvimle güncellenerek açıklar kapatılmalıdır.</span>
+                </div>
+
+                <div style="background: var(--bg-dark); padding: 12px 16px; border-radius: 6px; border-left: 3px solid var(--info);">
+                    <b style="color: var(--info); display: block; margin-bottom: 4px; font-size: 13px;">3. Katı Ağ Segmentasyonu ve VLAN İzolatörleri</b>
+                    <span style="color: var(--text-muted); font-size: 12.5px; line-height: 1.5; display: block;">Üretim bandı (OT ağı), kurumsal ofis bilgisayarları (IT ağı), IP kameralar ve misafir internet hatları birbirine doğrudan erişemeyecek şekilde VLAN'lar ile bölünmeli ve Zero-Trust mimarisi kurulmalıdır.</span>
+                </div>
+
+                <div style="background: var(--bg-dark); padding: 12px 16px; border-radius: 6px; border-left: 3px solid var(--info);">
+                    <b style="color: var(--info); display: block; margin-bottom: 4px; font-size: 13px;">4. Güçlü Kimlik Doğrulama ve AD Politikaları</b>
+                    <span style="color: var(--text-muted); font-size: 12.5px; line-height: 1.5; display: block;">Active Directory üzerinde kompleks şifre politikaları zorunlu kılınmalı, uzak bağlantılarda ve VPN erişimlerinde mutlaka Çok Faktörlü Doğrulama (MFA / TOTP) şart koşulmalıdır.</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,10 @@
+﻿Flask
+Flask-SQLAlchemy
+Waitress
+requests
+certifi
+google-generativeai
+python-dotenv
+Flask-Limiter
+Flask-WTF
+openpyxl

@@ -1,0 +1,37 @@
+<div id="TabEnvanter" class="tab-icerik">
+    <div class="global-panel" style="display: block;">
+        <div class="baslik-arama-konteyner">
+            <h3 style="margin:0; color: var(--primary);">🖥️ Tespit Edilen Cihaz Envanteri</h3>
+            <input type="text" id="aramaEnvanter" class="arama-kutusu" onkeyup="tabloAra('aramaEnvanter', 'tabloEnvanter')" placeholder="🔍 IP, MAC veya OS Ara...">
+        </div>
+        
+        <div style="margin-bottom: 20px; font-size: 13px; color: var(--text-muted); line-height: 1.5;">
+            Bu tablo, geçmiş taramalarda tespit edilen aktif cihazların <b>benzersiz</b> bir listesini sunar. OS ve MAC bilgisi mevcuttur.
+        </div>
+        
+        <div class="tablo-kapsayici">
+            <table id="tabloEnvanter">
+                <thead>
+                    <tr>
+                        <th style="width: 15%;">IP Adresi</th>
+                        <th style="width: 15%;">Cihaz Etiketi</th>
+                        <th style="width: 25%;">Ağ Donanımı (MAC)</th>
+                        <th style="width: 20%;">İşletim Sistemi</th>
+                        <th style="width: 12.5%;">İlk Tespit</th>
+                        <th style="width: 12.5%;">Son Görülme</th>
+                    </tr>
+                </thead>
+                {% for env in envanter_kayitlar %}
+                <tr class="tablo-satiri cursor-pointer" onclick="hizliTara('{{ env.ip }}')">
+                    <td style="font-weight: bold; font-family: 'Consolas', monospace; color: var(--info);">{{ env.ip }}</td>
+                    <td>{% if env.etiket and env.etiket|trim != "" %}<span class="etiket-rozet" style="margin-left:0;">{{ env.etiket }}</span>{% else %}-{% endif %}</td>
+                    <td style="font-family: 'Consolas', monospace; font-size: 11px; color: var(--text-muted);">{{ env.mac }}</td>
+                    <td style="color: #CBD5E1;">{{ env.os }}</td>
+                    <td style="font-size: 11px; color: var(--text-muted);">{{ (env.tarih or '')[:16] }}</td>
+                    <td style="font-size: 11px; color: var(--text-muted);">{{ (env.tarih or '')[:16] }}</td>
+                </tr>
+                {% endfor %}
+            </table>
+        </div>
+    </div>
+</div>

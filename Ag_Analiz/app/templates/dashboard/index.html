@@ -1,0 +1,73 @@
+{# TorunNet SOC — Dashboard Ana Template
+   v2.0 — TorunMetal Edition
+#}
+{% extends "layouts/base.html" %}
+
+{% block head %}
+{% endblock %}
+
+{% block body %}
+    <script>
+    {% set tr_risk = namespace(tehlike=0, kritik=0, bilgi=0, guvenli=0, fp_count=0) %}
+    {% for k in gecmis_kayitlar %}
+        {% set r_upper = (k.risk|string)|upper %}
+        {% set d_upper = (k.durum|string)|upper %}
+        
+        {% if 'FALSE POSITIVE' in d_upper or 'YALANCI' in d_upper or 'FP' in d_upper %}
+            {% set tr_risk.fp_count = tr_risk.fp_count + 1 %}
+        {% endif %}
+
+        {# Sadece durumu hala 'Açık' olan gerçek tehditleri grafik barlarına ekle #}
+        {% if d_upper == 'AÇIK' %}
+            {% if 'TEHLİKE' in r_upper or 'TEHLIKE' in r_upper %}{% set tr_risk.tehlike = tr_risk.tehlike + 1 %}
+            {% elif 'KRİTİK' in r_upper or 'KRITIK' in r_upper %}{% set tr_risk.kritik = tr_risk.kritik + 1 %}
+            {% elif 'BİLGİ' in r_upper or 'BILGI' in r_upper %}{% set tr_risk.bilgi = tr_risk.bilgi + 1 %}
+            {% else %}{% set tr_risk.guvenli = tr_risk.guvenli + 1 %}
+            {% endif %}
+        {% else %}
+            {# Kapatılmış (Çözüldü), Kabul Edilmiş bulgular artık tehdit değildir, Güvenli barına eklenir #}
+            {% set tr_risk.guvenli = tr_risk.guvenli + 1 %}
+        {% endif %}
+    {% endfor %}
+
+    window.SERVER_DATA = {
+        bekleyen_acik: {{ bekleyen_acik|default(0) }},
+        cozuldu:       {{ cozuldu|default(0) }},
+        kabul:         {{ kabul|default(0) }},
+        fp:            {{ tr_risk.fp_count }},
+        tehlike:       {{ tr_risk.tehlike }},
+        kritik:        {{ tr_risk.kritik }},
+        bilgi:         {{ tr_risk.bilgi }},
+        guvenli:       {{ tr_risk.guvenli }}
+    };
+</script>
+    {% include "dashboard/_sidebar.html" %}
+
+    <div class="main-content">
+        {% include "dashboard/_header.html" %}
+
+        {% include "dashboard/_tab_dashboard.html" %}
+        {% include "dashboard/_tab_tarama.html" %}
+        {% include "dashboard/_tab_canli_sonuc.html" %}
+        {% include "dashboard/_tab_arsiv.html" %}
+        {% include "dashboard/_tab_cozum.html" %}
+        {% include "dashboard/_tab_envanter.html" %}
+        {% include "dashboard/_tab_ip_havuzu.html" %}
+
+        {% if session.get('rol') == 'admin' %}
+            {% include "dashboard/_tab_kullanici.html" %}
+        {% endif %}
+
+        {% include "dashboard/_modals.html" %}
+    </div>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            if (typeof window.grafikBaslat === "function") {
+                window.grafikBaslat();
+            }
+        });
+    </script>
+{% endblock %}
+
+{% block scripts %}{% endblock %}

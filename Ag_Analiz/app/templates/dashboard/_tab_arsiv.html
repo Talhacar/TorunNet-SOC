@@ -1,0 +1,309 @@
+{#
+  TorunNet SOC — Arşiv Sekmesi (_tab_arsiv.html)
+  v5.2 — Clean Premium Edition
+#}
+<div id="TabArsiv" class="tab-icerik">
+    <div class="global-panel" style="display:block;">
+
+        {# ── Üst Araç Çubuğu (Filtreler ve Raporlama) ────────────────────── #}
+        <div class="hizli-filtre-bar"
+             style="display:flex; justify-content:space-between; align-items:center;
+                    flex-wrap:wrap; gap:15px; margin-bottom:20px;
+                    background:var(--bg-dark); padding:12px 20px;
+                    border-radius:8px; border:1px solid var(--border-color);">
+
+            {# Sol Blok: Akıllı Filtre Butonları #}
+            <div style="display:flex; gap:10px; flex-wrap:wrap; flex:1;">
+                <button class="hizli-filtre-btn"
+                        onclick="document.getElementById('aramaArsivAkordeon').value='CVE, TEHLİKE, KRİTİK';
+                                 arsivAra('aramaArsivAkordeon','arsivAkordeonKonteyner')">
+                    🚨 Sadece Kritik / CVE
+                </button>
+                <button class="hizli-filtre-btn"
+                        onclick="hizliFiltrele('Arsiv','BEKLEYEN_OZELLIKLI')">
+                    ⏳ Çözüm Bekleyenler
+                </button>
+                <button class="hizli-filtre-btn"
+                        onclick="document.getElementById('aramaArsivAkordeon').value='False Positive';
+                                 arsivAra('aramaArsivAkordeon','arsivAkordeonKonteyner')">
+                    🚫 False Positive
+                </button>
+                <button class="hizli-filtre-btn"
+                        onclick="document.getElementById('aramaArsivAkordeon').value='Çözüldü';
+                                 arsivAra('aramaArsivAkordeon','arsivAkordeonKonteyner')">
+                    ✔️ Çözülen Olaylar
+                </button>
+                <button class="hizli-filtre-btn"
+                        onclick="document.getElementById('aramaArsivAkordeon').value='';
+                                 arsivAra('aramaArsivAkordeon','arsivAkordeonKonteyner')">
+                    🔄 Filtreyi Temizle
+                </button>
+            </div>
+
+            {# Sağ Blok: Arama ve İhracat #}
+            <div style="display:flex; gap:10px; align-items:center; justify-content:flex-end; flex-wrap:wrap;">
+                <input type="text" id="aramaArsivAkordeon" class="arama-kutusu"
+                       style="margin:0; width:240px; padding:10px 15px;"
+                       onkeyup="arsivAra('aramaArsivAkordeon','arsivAkordeonKonteyner')"
+                       placeholder="🔍 IP, Etiket, Port...">
+
+                <div style="width:1px; height:35px; background:var(--border-color); margin:0 3px;"></div>
+
+                <a href="{{ url_for('reports.html_indir') }}" class="btn btn-mavi btn-kucuk" style="padding:10px 15px; text-decoration:none;">🌐 HTML Rapor</a>
+                <a href="{{ url_for('reports.rapor_indir') }}" class="btn btn-yesil btn-kucuk" style="padding:10px 15px; text-decoration:none;">📥 Excel Rapor</a>
+
+                {# ── Tüm Arşivi Temizle (Yalnızca Yetkili Admin) ── #}
+                {% if session.get('rol') == 'admin' %}
+                <form action="{{ url_for('reports.arsiv_temizle') }}" method="POST"
+                      onsubmit="return confirm('DİKKAT: Arşivdeki TÜM geçmiş silinecektir. Bu işlem geri alınamaz! Onaylıyor musunuz?');"
+                      style="margin:0;">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="btn btn-kirmizi" style="padding:10px 15px;">
+                        🧹 Arşivi Temizle
+                    </button>
+                </form>
+                {% endif %}
+            </div>
+        </div>
+
+        {# ── Toplu Seçim Kısayol Çubuğu ──────────────────────────────────── #}
+        <div id="tumSayfaSecBar"
+             style="display:none; align-items:center; gap:15px; margin-bottom:12px;
+                    background:rgba(14,165,233,0.06); border:1px dashed var(--info);
+                    border-radius:8px; padding:10px 18px;">
+            <span style="font-size:13px; color:var(--info);">
+                💡 <b id="gorunenSatirSayisi">0</b> görünür kayıt var.
+            </span>
+            <button class="btn btn-mavi btn-kucuk" style="padding:6px 14px;" onclick="tumSayfayiSec(true)">☑️ Tümünü Seç</button>
+            <button class="btn btn-kucuk" style="padding:6px 14px; background:var(--bg-dark); border:1px solid var(--border-color); color:var(--text-muted);" onclick="tumSayfayiSec(false)">✖ Seçimi Kaldır</button>
+        </div>
+
+        {# ── Akordeon Konteyner ───────────────────────────────────────────── #}
+        <div id="arsivAkordeonKonteyner">
+            {% if gecmis_kayitlar|length == 0 %}
+            <div style="text-align:center; padding:40px; color:var(--text-muted); border:1px dashed #334155; border-radius:8px;">
+                Kayıt bulunmamaktadır.
+            </div>
+            {% else %}
+
+            {# ── ETİKETLİ GRUPLAR ── #}
+            {% for etiket_grubu in gecmis_kayitlar|groupby('etiket') %}
+            {% set etiket_adi = etiket_grubu.grouper %}
+            {% set kayit_listesi = etiket_grubu.list %}
+            {% if etiket_adi and etiket_adi|trim != "" %}
+
+            <div class="grup-klasoru klasor-etiketli akordeon-item" style="margin-bottom:15px;">
+                <button class="grup-baslik-btn"
+                        style="background:rgba(159,18,57,0.1); padding:20px; width:100%; border:none; text-align:left; cursor:pointer;"
+                        onclick="this.closest('.akordeon-item').querySelector('.grup-icerik-alani').classList.toggle('goster');">
+                    <div style="display:flex; align-items:center; justify-content:between; width:100%;">
+                        <div style="display:flex; align-items:center; flex:1;">
+                            <span style="font-size:24px; margin-right:15px;">🗂️</span>
+                            <div>
+                                <div style="font-size:18px; color:var(--primary); text-transform:uppercase; font-weight:700;">{{ etiket_adi }}</div>
+                                <div style="font-size:11px; color:var(--text-muted); font-weight:normal; margin-top:4px;">
+                                    Bu görev klasöründe <b>{{ kayit_listesi|groupby('ip')|length }}</b> farklı cihaz geçmişi saklanıyor.
+                                </div>
+                            </div>
+                        </div>
+                        <div style="display:flex; align-items:center; gap:15px;">
+                            <div class="etiket-rozet" style="background:var(--primary); color:#fff;">{{ kayit_listesi|length }} Bulgu</div>
+                            <span class="akordeon-arti"></span>
+                        </div>
+                    </div>
+                </button>
+
+                <div class="grup-icerik-alani" style="padding:15px; background:rgba(0,0,0,0.15);">
+                    {% for ip_grubu in kayit_listesi|groupby('ip') %}
+                    <div class="grup-klasoru klasor-etiketsiz akordeon-item" style="margin-bottom:10px; border-color:var(--border-color);">
+                        <button class="grup-baslik-btn" style="padding:12px 15px; background:var(--bg-dark); width:100%; border:none; text-align:left; cursor:pointer;"
+                                onclick="this.closest('.akordeon-item').querySelector('.grup-icerik-alani').classList.toggle('goster');">
+                            <div style="display:flex; align-items:center; justify-content:space-between; width:100%;">
+                                <div style="display:flex; align-items:center;">
+                                    <span style="font-size:16px; margin-right:15px;">🖥️</span>
+                                    <span style="color:var(--info); font-family:'Consolas',monospace; font-weight:bold;">{{ ip_grubu.grouper }}</span>
+                                </div>
+                                <div style="display:flex; align-items:center; gap:15px;">
+                                    <div class="etiket-rozet" style="background:transparent; border:1px solid var(--text-muted); color:var(--text-muted);">{{ ip_grubu.list|length }} Bulgu</div>
+                                    <span class="akordeon-arti"></span>
+                                </div>
+                            </div>
+                        </button>
+
+                        <div class="grup-icerik-alani" style="padding:0;">
+                            <table style="width:100%; border-collapse:collapse; border-top:1px solid var(--border-color);">
+                                <thead>
+                                    <tr>
+                                        <th style="width:35px; text-align:center;"><input type="checkbox" onchange="tumKlasoruSec(this)" style="cursor:pointer; width:15px; height:15px;"></th>
+                                        <th style="width:85px;">Tarih</th>
+                                        <th style="width:15%;">Tip</th>
+                                        <th style="width:15%;">Port/Servis</th>
+                                        <th style="width:25%;">Zafiyet / Versiyon</th>
+                                        <th style="width:95px;">Risk</th>
+                                        <th style="width:100px;">Durum</th>
+                                        <th style="width:15%;">Notlar</th>
+                                        <th style="width:120px; text-align:right;">İşlem</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for kayit in ip_grubu.list %}
+                                    {% set d = kayit.durum|string %}
+                                    {% set r = kayit.risk|upper %}
+                                    {% set is_fp   = 'False' in d or 'Yalancı' in d %}
+                                    {% set is_coz  = 'özüldü' in d or 'ozuldu' in d %}
+                                    {% set is_kabul = 'Kabul' in d %}
+                                    {% set show_durum = 'False Positive' if is_fp else d %}
+                                    {% set d_class = 'durum-fp' if is_fp else ('durum-cozuldu' if is_coz else ('durum-kabul' if is_kabul else 'durum-acik')) %}
+                                    {% set satir_class = 'satir-pasif' if is_fp else ('satir-kabul' if is_kabul else '') %}
+
+                                    <tr class="tablo-satiri etiketsiz-satir {{ satir_class }}" style="border-bottom:1px solid var(--border-color);" ondblclick="cveVeyaBasitAc(this)" data-ip="{{ kayit.ip|e }}" data-port="{{ kayit.port|e }}" data-versiyon="{{ kayit.versiyon|e }}" data-servis="{{ kayit.servis|e }}" data-risk="{{ kayit.risk|e }}" data-durum="{{ show_durum }}" data-etiket="{{ kayit.etiket|e }}">
+                                        <td style="text-align:center;"><input type="checkbox" class="satir-secici" data-ip="{{ kayit.ip|e }}" data-port="{{ kayit.port|e }}" data-durum="{{ show_durum }}" onchange="secimKontrol()" style="cursor:pointer; width:15px; height:15px;"></td>
+                                        <td style="font-size:11px;">{{ kayit.tarih[:10] }}</td>
+                                        <td style="font-size:10px; color:var(--info); font-weight:bold;">{{ kayit.tarama_tipi }}</td>
+                                        <td>
+                                            <span style="font-weight:bold; color:#CBD5E1;">{{ kayit.port }}{% if kayit.proto and kayit.proto != '---' %}/{{ kayit.proto }}{% endif %}</span><br>
+                                            <span style="font-size:10px; color:var(--text-muted);">{{ kayit.servis }}</span>
+                                        </td>
+                                        <td style="font-family:'Consolas',monospace; font-size:12px;">
+                                            {% if 'CVE-' in kayit.versiyon %}
+                                            <div style="display:flex; gap:4px; align-items:center;">
+                                                <span class="cve-etiket" style="margin-right:5px;">{{ kayit.versiyon }}</span>
+                                                <a href="https://www.rapid7.com/db/?q={{ kayit.versiyon }}" target="_blank" title="Rapid7" style="text-decoration:none; font-size:14px; border:1px solid #10b981; padding:1px; border-radius:3px;">🛡️</a>
+                                                <a href="https://www.exploit-db.com/search?cve={{ kayit.versiyon|replace('CVE-','') }}" target="_blank" title="Exploit-DB" style="text-decoration:none; font-size:14px; border:1px solid #f59e0b; padding:1px; border-radius:3px;">🧨</a>
+                                        </div>
+                                            {% else %}
+                                            {{ kayit.versiyon }}
+                                            {% endif %}
+                                        </td>
+                                        {% set risk_class = 'risk-kritik' if 'TEHLİKE' in r or 'KRİTİK' in r else ('risk-bilgi' if 'BİLGİ' in r else 'risk-guvenli') %}
+                                        <td class="{{ risk_class }}">{{ kayit.risk }}</td>
+                                        <td>
+                                            <span class="{{ d_class }}">
+                                                {% if 'GÜVENL' in kayit.risk.upper() %}
+                                                    ✅ İşlem Gerekmiyor
+                                                {% else %}
+                                                    {{ show_durum }}
+                                                {% endif %}
+                                            </span>
+                                        </td>
+                                        <td>{{ kayit.notlar if kayit.notlar else '-' }}</td>
+                                        <td style="text-align:right; white-space:nowrap;">
+                                            <button class="btn btn-mor btn-kucuk" onclick="window.ai_buluta_sor('{{ kayit.port|e }}','{{ kayit.servis|e }}','{{ kayit.versiyon|e }}')" style="padding:4px 6px; font-size:11px;">🧠 AI</button>
+                                            <button class="btn btn-mavi btn-kucuk" onclick="cveVeyaBasitAc(this.closest('tr'))" style="padding:4px 6px; font-size:11px;">✏️ Düzenle</button>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+            {% endfor %}
+
+
+            {# ── ETİKETSİZ / TEKİL CİHAZLAR ── #}
+            {% for etiket_grubu in gecmis_kayitlar|groupby('etiket') %}
+            {% set etiket_adi = etiket_grubu.grouper %}
+            {% set kayit_listesi = etiket_grubu.list %}
+            {% if not etiket_adi or etiket_adi|trim == "" %}
+
+            <div style="margin-top:25px; margin-bottom:10px; padding-left:5px; border-left:4px solid var(--border-color);">
+                <h4 style="color:var(--text-muted); margin:0 0 15px 10px; font-size:13px; text-transform:uppercase; letter-spacing:1px;">
+                    📂 Tekil Taranan Cihazlar (Gruplandırılmamış)
+                </h4>
+
+                {% for ip_grubu in kayit_listesi|groupby('ip') %}
+                <div class="grup-klasoru klasor-etiketsiz akordeon-item" style="margin-bottom:10px;">
+                    <button class="grup-baslik-btn" style="padding:12px 15px; background:var(--bg-dark); width:100%; border:none; text-align:left; cursor:pointer;"
+                            onclick="this.closest('.akordeon-item').querySelector('.grup-icerik-alani').classList.toggle('goster');">
+                        <div style="display:flex; align-items:center; justify-content:space-between; width:100%;">
+                            <div style="display:flex; align-items:center;">
+                                <span style="font-size:16px; margin-right:15px;">🖥️</span>
+                                <span style="color:var(--info); font-family:'Consolas',monospace; font-weight:bold;">{{ ip_grubu.grouper }}</span>
+                            </div>
+                            <div style="display:flex; align-items:center; gap:15px;">
+                                <div class="etiket-rozet" style="background:transparent; border:1px solid var(--text-muted); color:var(--text-muted);">{{ ip_grubu.list|length }} Bulgu</div>
+                                <span class="akordeon-arti"></span>
+                            </div>
+                        </div>
+                    </button>
+
+                    <div class="grup-icerik-alani" style="padding:0;">
+                        <table style="width:100%; border-collapse:collapse; border-top:1px solid var(--border-color);">
+                            <thead>
+                                <tr>
+                                    <th style="width:35px; text-align:center;"><input type="checkbox" onchange="tumKlasoruSec(this)" style="cursor:pointer; width:15px; height:15px;"></th>
+                                    <th style="width:85px;">Tarih</th>
+                                    <th style="width:15%;">Tip</th>
+                                    <th style="width:15%;">Port/Servis</th>
+                                    <th style="width:25%;">Zafiyet / Versiyon</th>
+                                    <th style="width:95px;">Risk</th>
+                                    <th style="width:100px;">Durum</th>
+                                    <th style="width:15%;">Notlar</th>
+                                    <th style="width:120px; text-align:right;">İşlem</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for kayit in ip_grubu.list %}
+                                {% set d = kayit.durum|string %}
+                                {% set r = kayit.risk|upper %}
+                                {% set is_fp   = 'False' in d or 'Yalancı' in d %}
+                                {% set is_coz  = 'özüldü' in d or 'ozuldu' in d %}
+                                {% set is_kabul = 'Kabul' in d %}
+                                {% set show_durum = 'False Positive' if is_fp else d %}
+                                {% set d_class = 'durum-fp' if is_fp else ('durum-cozuldu' if is_coz else ('durum-kabul' if is_kabul else 'durum-acik')) %}
+                                {% set satir_class = 'satir-pasif' if is_fp else ('satir-kabul' if is_kabul else '') %}
+
+                                <tr class="tablo-satiri etiketsiz-satir {{ satir_class }}" style="border-bottom:1px solid var(--border-color);" ondblclick="cveVeyaBasitAc(this)" data-ip="{{ kayit.ip|e }}" data-port="{{ kayit.port|e }}" data-versiyon="{{ kayit.versiyon|e }}" data-servis="{{ kayit.servis|e }}" data-risk="{{ kayit.risk|e }}" data-durum="{{ show_durum }}" data-etiket="{{ kayit.etiket|e }}">
+                                    <td style="text-align:center;"><input type="checkbox" class="satir-secici" data-ip="{{ kayit.ip|e }}" data-port="{{ kayit.port|e }}" data-durum="{{ show_durum }}" onchange="secimKontrol()" style="cursor:pointer; width:15px; height:15px;"></td>
+                                    <td style="font-size:11px;">{{ kayit.tarih[:10] }}</td>
+                                    <td style="font-size:10px; color:var(--info); font-weight:bold;">{{ kayit.tarama_tipi }}</td>
+                                    <td>
+                                        <span style="font-weight:bold; color:#CBD5E1;">{{ kayit.port }}{% if kayit.proto and kayit.proto != '---' %}/{{ kayit.proto }}{% endif %}</span><br>
+                                        <span style="font-size:10px; color:var(--text-muted);">{{ kayit.servis }}</span>
+                                    </td>
+                                    <td style="font-family:'Consolas',monospace; font-size:12px;">
+                                        {% if 'CVE-' in kayit.versiyon %}
+                                        <div style="display:flex; gap:4px; align-items:center;">
+                                            <span class="cve-etiket" style="margin-right:5px;">{{ kayit.versiyon }}</span>
+                                            <a href="https://www.rapid7.com/db/?q={{ kayit.versiyon }}" target="_blank" title="Rapid7" style="text-decoration:none; font-size:14px; border:1px solid #10b981; padding:1px; border-radius:3px;">🛡️</a>
+                                            <a href="https://www.exploit-db.com/search?cve={{ kayit.versiyon|replace('CVE-','') }}" target="_blank" title="Exploit-DB" style="text-decoration:none; font-size:14px; border:1px solid #f59e0b; padding:1px; border-radius:3px;">🧨</a>
+                                        </div>
+                                        {% else %}
+                                        {{ kayit.versiyon }}
+                                        {% endif %}
+                                    </td>
+                                    {% set risk_class = 'risk-kritik' if 'TEHLİKE' in r or 'KRİTİK' in r else ('risk-bilgi' if 'BİLGİ' in r else 'risk-guvenli') %}
+                                    <td class="{{ risk_class }}">{{ kayit.risk }}</td>
+                                    <td>
+                                        <span class="{{ d_class }}">
+                                            {% if 'GÜVENL' in kayit.risk.upper() %}
+                                                ✅ İşlem Gerekmiyor
+                                            {% else %}
+                                                {{ show_durum }}
+                                            {% endif %}
+                                        </span>
+                                    </td>
+                                    <td>{{ kayit.notlar if kayit.notlar else '-' }}</td>
+                                    <td style="text-align:right; white-space:nowrap;">
+                                        <button class="btn btn-mor btn-kucuk" onclick="window.ai_buluta_sor('{{ kayit.port|e }}','{{ kayit.servis|e }}','{{ kayit.versiyon|e }}')" style="padding:4px 6px; font-size:11px;">🧠 AI</button>
+                                        <button class="btn btn-mavi btn-kucuk" onclick="cveVeyaBasitAc(this.closest('tr'))" style="padding:4px 6px; font-size:11px;">✏️ Düzenle</button>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+            {% endfor %}
+
+            {% endif %}
+        </div>
+    </div>
+</div>

@@ -1,0 +1,38 @@
+<div class="sidebar" id="solMenu">
+    <div style="text-align:right; padding: 10px 15px 0 0; display:none;" id="mobilMenuKapatBtn">
+        <span style="font-size:24px; color:var(--danger); cursor:pointer;" onclick="mobilMenuAc()">✖</span>
+    </div>
+    
+    <div class="sidebar-logo">
+        <img src="{{ url_for('static', filename='500X500_RED_LOGO.webp') }}" alt="Torun Metal" class="sidebar-logo-img">
+        <h2>Torun Metal</h2>
+        <span>Ağ Güvenlik Paneli</span>
+    </div>
+    
+    <div class="menu-kategori">Ana Kontrol Paneli</div>
+    <button type="button" class="menu-btn btn-dash active" onclick="sekmeAc(event, 'TabDashboard')" id="TabDashboardBtn">📊 Dashboard</button>
+    <button type="button" class="menu-btn btn-dash" onclick="sekmeAc(event, 'TabTarama')" id="TabTaramaBtn">🎯 Ağ ve Port Taraması</button>
+    <button type="button" class="menu-btn btn-dash" onclick="sekmeAc(event, 'TabCanliSonuc')" id="TabCanliBtn">📡 Güncel Tarama Sonuçları</button>
+
+    <div class="menu-kategori">Güvenlik Analizleri</div>
+    <button type="button" class="menu-btn btn-security" onclick="sekmeAc(event, 'TabArsiv')" id="TabArsivBtn">🗄️ Geçmiş Taramalar</button>
+    <button type="button" class="menu-btn btn-security" onclick="sekmeAc(event, 'TabCozum')" id="TabCozumBtn">💊 Çözüm Reçeteleri</button>
+
+    <div class="menu-kategori">Varlık Yönetimi</div>
+    <button type="button" class="menu-btn btn-assets" onclick="sekmeAc(event, 'TabEnvanter')" id="TabEnvanterBtn">🖥️ Cihaz Envanteri</button>
+    <button type="button" class="menu-btn btn-assets" onclick="sekmeAc(event, 'TabIpHavuzu')" id="TabIpHavuzuBtn">🌐 Tüm IP Havuzu</button>
+
+    {% if session.get('rol') == 'admin' %}
+    <div class="menu-kategori">Yönetim Hizmetleri</div>
+    <button type="button" class="menu-btn" onclick="sekmeAc(event, 'TabKullanici')" id="TabKullaniciBtn">👥 Kullanıcı ve Rol Yönetimi</button>
+    {% endif %}
+
+    <div style="margin-top: auto; padding: 20px; text-align: center;">
+        <p style="color: var(--text-muted); font-size: 10px; margin-bottom: 12px; letter-spacing: 1px; text-transform: uppercase;">
+            Torun Metal IT Departmanı
+        </p>
+        <a href="{{ url_for('auth.cikis_yap') }}" class="btn btn-logout" style="width: 100%; box-sizing: border-box; padding: 12px; font-size: 13px; letter-spacing: 1px; font-weight: 900; border-radius: 8px;">
+            🚪 ÇIKIŞ YAP
+        </a>
+    </div>
+</div>

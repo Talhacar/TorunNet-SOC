@@ -1,0 +1,77 @@
+{% if session.get('rol') == 'admin' %}
+<div id="TabKullanici" class="tab-icerik">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+        <h2 style="margin:0; color: var(--text-main); font-weight: 800; font-size: 28px;">👥 IAM (Identity &amp; Access Management)</h2>
+    </div>
+
+    <div style="display: flex; gap: 20px; flex-wrap: wrap; align-items: flex-start;">
+        <!-- KULLANICI EKLE FORMU -->
+        <div class="global-panel" style="flex: 1; min-width: 300px;">
+            <h3 style="margin-top:0; color: var(--primary);">Yeni Sistem Operatörü Ekle</h3>
+            <form action="{{ url_for('auth.kullanici_ekle') }}" method="POST">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <div class="form-satir">
+                    <label>Operatör Kullanıcı Adı:</label>
+                    <input type="text" name="yeni_kullanici" required placeholder="SOC_Analisti_01" autocomplete="off">
+                </div>
+                <div class="form-satir">
+                    <label>Şifre:</label>
+                    <input type="password" name="yeni_sifre" required placeholder="Güçlü bir şifre girin"
+                           minlength="8" autocomplete="new-password"
+                           style="font-family: monospace; letter-spacing: 2px;">
+                </div>
+                <div class="form-satir">
+                    <label>Sistem Yetkisi (Rol):</label>
+                    <select name="yeni_rol" required>
+                        <option value="kullanici">Siber Güvenlik Uzmanı (Tarama ve Analiz)</option>
+                        <option value="admin">Sistem Yöneticisi (Tam Yetki)</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-yesil" style="width: 100%; padding: 14px;">➕ KULLANICIYI YETKİLENDİR</button>
+            </form>
+        </div>
+
+        <!-- KULLANICI LİSTESİ -->
+        <div class="global-panel" style="flex: 2; min-width: 400px; display: block;">
+            <h3 style="margin-top:0; color: var(--primary);">Güvenlik ve Operatör Listesi</h3>
+            <p style="font-size: 13px; color: var(--text-muted); line-height: 1.6; margin-bottom: 20px;">
+                Mevcut sistemde Brute-Force koruması aktiftir. Tüm operatör hareketleri loglanmaktadır.
+            </p>
+
+            <div class="tablo-kapsayici" style="max-height: auto;">
+                <table style="width: 100%;">
+                    <tr><th>Kullanıcı Adı</th><th>Rolü</th><th>Güvenlik İşlemleri</th></tr>
+                    {% for kl in kullanicilar %}
+                    <tr class="tablo-satiri">
+                        <td style="font-weight: bold; color: var(--text-main);">{{ kl.kullanici_adi }}</td>
+                        <td>
+                            {% if kl.rol == 'admin' %}
+                                <span class="etiket-rozet" style="margin-left:0; background: var(--danger); color: white; border:none; box-shadow: 0 0 5px var(--danger);">Yönetici</span>
+                            {% else %}
+                                <span class="etiket-rozet" style="margin-left:0; background: var(--primary); color: white; border:none;">Uzman</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div style="display: flex; gap: 5px;">
+                                <button class="btn btn-turuncu btn-kucuk"
+                                        onclick="adminSifreModalAc('{{ kl.id }}', '{{ kl.kullanici_adi }}')"
+                                        title="Şifre Sıfırla">🔑</button>
+                                {% if kl.kullanici_adi != session.get('kullanici_adi') and kl.kullanici_adi != 'admin' %}
+                                <form action="{{ url_for('auth.kullanici_sil') }}" method="POST"
+                                      onsubmit="return confirm('{{ kl.kullanici_adi }} kullanıcısının tüm erişim yetkilerini kalıcı olarak silmek istediğinize emin misiniz?');"
+                                      style="margin: 0;">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <input type="hidden" name="kullanici_id" value="{{ kl.id }}">
+                                    <button type="submit" class="btn btn-kirmizi btn-kucuk" title="Yetkiyi Geri Al (Hesabı Sil)">🛑</button>
+                                </form>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}

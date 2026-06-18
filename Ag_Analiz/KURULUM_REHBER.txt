@@ -1,0 +1,36 @@
+================================================================
+  TORUNNET SOC — TEK TIKLA KURULUM REHBERİ
+================================================================
+
+ADIM 1: GEREKSİNİMLER (Sadece 1 Kere)
+--------------------------------------
+1. Python 3.11 kurun. (Kurarken "Add Python to PATH" kutusunu KESİNLİKLE İŞARETLEYİN!)
+2. Nmap kurun. (Varsayılan ayarlarla Next -> Next diyerek)
+3. Bilgisayarı yeniden başlatın.
+
+ADIM 2: OTOMATİK KURULUM (Tek Tıkla)
+--------------------------------------
+Klasörün içindeki "kurulum_yap.bat" dosyasına çift tıklayın. 
+Siyah ekran açılacak ve Flask, Waitress vb. her şeyi kendi kendine kuracaktır.
+Ekranda [OK] KURULUM TAMAMLANDI yazısını görünce kapatabilirsiniz.
+
+ADIM 3: AYARLAR (.env)
+--------------------------------------
+Kurulum bitince klasörde ".env" adında bir dosya oluşacaktır. 
+Bunu Not Defteri ile açın ve "SECRET_KEY" ile "GEMINI_API_KEY" alanlarını doldurup kaydedin.
+
+ADIM 4: ÇALIŞTIRMA VE TEST
+--------------------------------------
+1. TEST: "sistemi_test_et.bat" dosyasına tıklayın. 
+   Eğer kırmızı bir hata vermezse ve sunucu aktif derse sorunsuz kurulmuş demektir. (Pencereyi X'den kapatabilirsiniz)
+   
+2. CANLI (PRODUCTION): "baslat_ve_logla.bat" dosyasına tıklayın. 
+   Bu dosya ekran bile çıkartmadan uygulamayı arka planda sessizce başlatır.
+
+BİTTİ! 
+Ağdaki diğer cihazlardan girmek için: http://SUNUCU_IP:8081
+Bu bilgisayardan girmek için: http://localhost:8081
+
+DURDURMAK İÇİN: 
+"baslat_ve_logla.bat" dosyasını Yönetici Olarak tekrar çalıştırırsanız, eski çalışan işlemi otomatik kapatır (Zombi Katili). Veya Görev Yöneticisinden "pythonw.exe" görevini sonlandırabilirsiniz.
+================================================================

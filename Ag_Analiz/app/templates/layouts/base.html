@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TorunNet Ağ Güvenlik Paneli</title>
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script type="text/javascript" src="https://unpkg.com/vis-network/standalone/umd/vis-network.min.js"></script>
+    
+    <!-- CSS ÖN BELLEĞİNİ KIR -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}?v=5">
+    
+    {% block head %}{% endblock %}
+</head>
+<body data-theme="dark">
+    <script>if (localStorage.getItem('torunnet_theme') === 'light') document.body.setAttribute('data-theme', 'light');</script>
+
+    {% block body %}{% endblock %}
+
+    <!-- JS ÖN BELLEĞİNİ KIR (?v=5 EKLENDİ) -->
+    <script src="{{ url_for('static', filename='js/main.js') }}?v=5"></script>
+    <script src="{{ url_for('static', filename='js/dashboard.js') }}?v=5"></script>
+    <script src="{{ url_for('static', filename='js/sse.js') }}?v=5"></script>
+    
+    {% block scripts %}{% endblock %}
+</body>
+</html>

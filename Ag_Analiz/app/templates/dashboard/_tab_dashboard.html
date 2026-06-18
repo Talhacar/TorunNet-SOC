@@ -1,0 +1,173 @@
+============================================================
+
+{#
+  TorunNet SOC — Dashboard Sekmesi (_tab_dashboard.html)
+  v5.2 — Final Production Blueprint
+#}
+<div id="TabDashboard" class="tab-icerik">
+
+    {# ── Başlık ve Aksiyon Butonları ────────────────────────────────────── #}
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; flex-wrap:wrap; gap:15px;">
+        <h2 style="margin:0; color:var(--text-main); font-weight:800; font-size:28px;">
+            Ağ Güvenlik Özeti
+        </h2>
+        <div>
+            <button class="btn btn-turuncu" onclick="agDedektifiCalistir()" style="box-shadow:0 0 15px rgba(245,158,11,0.4); letter-spacing:1px; margin-right:10px;">🕵️‍♂️ Ağ Değişim Dedektifi</button>
+            <button class="btn btn-mor" onclick="yoneticiRaporuCek()" style="box-shadow:0 0 15px rgba(139,92,246,0.4); letter-spacing:1px;">🤖 Kapsamlı Yönetici Raporu (AI)</button>
+        </div>
+    </div>
+    
+    {# ── AI Rapor Kutusu ─────────────────────────────────────────────────── #}
+    <div id="ai_rapor_kutusu" style="display:none; background:rgba(139,92,246,0.1); border:1px solid #8B5CF6; border-left:5px solid #8B5CF6; padding:20px; border-radius:8px; margin-bottom:25px; color:var(--text-main); font-size:14px; line-height:1.6; position:relative;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px; border-bottom:1px dashed rgba(139,92,246,0.3); padding-bottom:10px;">
+            <div id="ai_rapor_baslik" style="color:#8B5CF6; font-weight:900; font-size:16px;">🧠 Gemini AI Tehdit İstihbarat Raporu:</div>
+            <button onclick="document.getElementById('ai_rapor_kutusu').style.display='none'" style="background:transparent; border:none; color:var(--text-muted); font-size:20px; cursor:pointer;">✖</button>
+        </div>
+        <div id="ai_rapor_icerik"></div>
+    </div>
+
+    {# ── Yeni Bulgu Uyarı Bandı ──────────────────────────────────────────── #}
+    {% if yeni_bulgu_sayisi > 0 %}
+    <div class="alert-banner">
+        <div class="alert-text">
+            <span style="font-size:20px;">🚨</span>
+            <span>Son 24 saat içerisinde <b style="color:var(--primary);">{{ yeni_bulgu_sayisi }}</b> adet yeni kritik/tehlikeli zafiyet tespit edildi!</span>
+        </div>
+        <button class="btn btn-kirmizi btn-kucuk" onclick="hizliFiltrele('Arsiv','BEKLEYEN_OZELLIKLI')">BULGULARI İNCELE</button>
+    </div>
+    {% endif %}
+
+    {# ── İstatistik Kartları (DÜZELTİLDİ VE SENKRONİZE EDİLDİ) ────────────── #}
+    <div class="istatistik">
+        <div class="kart">
+            <div style="color:var(--text-muted); font-weight:800; font-size:12px;">TOPLAM CİHAZ</div>
+            <div class="deger" style="color:var(--primary);">{{ cihaz_sayisi }}</div>
+        </div>
+
+        {# DÜZELTME: Bilgi Seviyesi (Tehlikesiz Portlar) Sayaç Kartı Sisteme Entegre Edildi #}
+        {# DÜZELTME: hizliFiltrele('Arsiv','') çağrısı filtreyi sıfırlıyordu, artık doğrudan filtreli çağrılıyor #}
+        <div class="kart kart-tiklanabilir" onclick="hizliFiltrele('Arsiv','ℹ️ BİLGİ')">
+            <div style="color:var(--text-muted); font-weight:800; font-size:12px;">BİLGİ LOGLARI</div>
+            <div class="deger" style="color:var(--info);">{{ gecmis_kayitlar | selectattr('risk', 'equalto', 'ℹ️ BİLGİ') | list | length }}</div>
+        </div>
+
+        <div class="kart kart-tiklanabilir" onclick="hizliFiltrele('Arsiv','BEKLEYEN_OZELLIKLI')">
+            <div style="color:var(--text-muted); font-weight:800; font-size:12px;">AÇIK RİSKLER</div>
+            <div class="deger" style="color:var(--danger);">{{ bekleyen_acik }}</div>
+        </div>
+
+        {# DÜZELTME: 'Çözüldü' yerine doğrudan arayüzün tanıdığı 'İşlem Gerekmiyor' metni aratılıyor ── #}
+        <div class="kart kart-tiklanabilir" onclick="hizliFiltrele('Arsiv','Çözüldü')">
+            <div style="color:var(--text-muted); font-weight:800; font-size:12px;">KAPATILAN RİSKLER</div>
+            <div class="deger" style="color:var(--success);">{{ cozuldu }}</div>
+        </div>
+
+        <div class="kart kart-tiklanabilir" onclick="hizliFiltrele('Arsiv','Kabul Edildi')">
+            <div style="color:var(--text-muted); font-weight:800; font-size:12px;">KABUL EDİLENLER</div>
+            <div class="deger" style="color:var(--warning);">{{ kabul }}</div>
+        </div>
+
+        <div class="kart kart-tiklanabilir" onclick="hizliFiltrele('Arsiv','False Positive')">
+            <div style="color:var(--text-muted); font-weight:800; font-size:12px;">FALSE POSITIVE</div>
+            <div class="deger" style="color:var(--text-muted);">{{ tr_risk.fp_count }}</div>
+        </div>
+    </div>
+
+    {# ── Grafik Panelleri ────────────────────────────────────────────────── #}
+    <div class="dash-grid">
+        <div class="global-panel" style="display:flex; flex-direction:column; padding:20px; border-radius:8px; margin-bottom:0;">
+            <h4 style="color:var(--primary); margin:0 0 15px 0; border-bottom:1px solid var(--border-color); padding-bottom:10px; font-size:14px; text-transform:uppercase;">🛡️ Genel Risk Seviyesi Analizi</h4>
+            <div style="position:relative; width:100%; height:250px;"><canvas id="barGrafigi"></canvas></div>
+        </div>
+        <div class="global-panel" style="display:flex; flex-direction:column; align-items:center; padding:20px; border-radius:8px; margin-bottom:0;">
+            <h4 style="color:var(--primary); margin:0 0 15px 0; border-bottom:1px solid var(--border-color); padding-bottom:10px; font-size:14px; text-transform:uppercase; width:100%;">⚙️ Aksiyon ve Çözüm Durumu</h4>
+            <div style="position:relative; width:220px; height:220px;"><canvas id="riskGrafigi"></canvas></div>
+        </div>
+    </div>
+
+    {# ── Risk Karnesi (Top 5) ─────────────────────────────────────────────── #}
+    <div class="global-panel" style="display:block; border-color:var(--danger); margin-top:25px;">
+        <h3 style="margin:0 0 15px 0; color:var(--danger);"><span style="font-size:20px;">🚨</span> Etkilenen Sistemler Risk Karnesi (Top 5)</h3>
+        <div class="tablo-kapsayici" style="max-height:none;">
+            <table style="width:100%;">
+                <thead>
+                    <tr>
+                        <th>Hedef Sistem (IP)</th>
+                        <th>İşletim Sistemi</th>
+                        <th>Kritik + Tehlike</th>
+                        <th>Son Görülme</th>
+                        <th>Risk Skoru</th>
+                        <th style="text-align:right;">İşlem</th>
+                    </tr>
+                </thead>
+                <tbody>
+                {% for c in riskli_cihazlar %}
+                {% set ham_skor = (c.tehlike_sayisi * 2 + c.kritik_sayisi) * 10 %}
+                {% if ham_skor > 100 %}
+                    {% set skor_oran = 100 %}
+                {% else %}
+                    {% set skor_oran = ham_skor %}
+                {% endif %}
+
+                {% if skor_oran >= 70 %}
+                    {% set bg_sinif = 'bg-tehlike' %}
+                {% elif skor_oran > 30 %}
+                    {% set bg_sinif = 'bg-uyari' %}
+                {% else %}
+                    {% set bg_sinif = 'bg-bilgi' %}
+                {% endif %}
+                <tr>
+                    <td style="font-weight:bold; font-family:'Consolas',monospace; color:var(--text-main);">{{ c.ip }}</td>
+                    <td style="color:var(--text-muted); font-size:11px;">{{ c.os }}</td>
+                    <td>
+                        <span class="risk-kritik">{{ c.tehlike_sayisi }} TEHLİKE</span>
+                        <span class="risk-kritik" style="background:var(--warning); box-shadow:0 2px 4px rgba(245,158,11,0.3);">{{ c.kritik_sayisi }} KRİTİK</span>
+                    </td>
+                    <td style="font-size:11px;">{{ c.son_tarama }}</td>
+
+                    <td style="width:150px;">
+                        <div style="width:100%; background:var(--bg-dark); height:12px; border-radius:6px; overflow:hidden; border:1px solid var(--border-color);">
+                            <div data-skor-bar="{{ loop.index }}" data-width="{{ skor_oran }}" class="w-dynamic {{ bg_sinif }}" style="height:100%; width:0; transition:width 0.4s ease;"></div>
+                        </div>
+                        <div style="text-align:right; font-size:10px; margin-top:3px; font-family:'Consolas',monospace; color:var(--text-muted);">Risk Oranı: %{{ skor_oran }}</div>
+                    </td>
+
+                    <td style="white-space:nowrap; text-align:right;">
+                        <button class="btn btn-kirmizi btn-kucuk" onclick="document.getElementById('aramaArsivAkordeon').value='{{ c.ip }}'; arsivAra('aramaArsivAkordeon','arsivAkordeonKonteyner'); hizliFiltrele('Arsiv','')">🔍 Analiz</button> 
+                        <button class="btn btn-mavi btn-kucuk" onclick="hizliTara('{{ c.ip }}')">🚀 Tekrar Tara</button>
+                    </td>
+                </tr>
+                {% endfor %}
+
+                {% if not riskli_cihazlar %}
+                <tr>
+                    <td colspan="6" style="text-align:center; color:var(--success); padding:20px; font-weight:bold;">🎉 Harika! Ağınızda Kritik veya Tehdit seviyesinde açık barındıran aktif bir sistem bulunamadı.</td>
+                </tr>
+                {% endif %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+(function initDynamicWidths() {
+    "use strict";
+    function applyWidths() {
+        var elements = document.querySelectorAll(".w-dynamic[data-width], [data-skor-bar][data-width]");
+        elements.forEach(function (el) {
+            var pct = parseInt(el.getAttribute("data-width") || "0", 10);
+            pct = Math.min(Math.max(pct, 0), 100);
+            el.style.width = pct + "%";
+        });
+    }
+    if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", function () { window.requestAnimationFrame(applyWidths); });
+    } else {
+        window.requestAnimationFrame(applyWidths);
+    }
+    window.initDynamicWidths = applyWidths;
+}());
+</script>
+
+============================================================

@@ -1,0 +1,230 @@
+<div id="TabCanliSonuc" class="tab-icerik">
+    <div class="global-panel" style="display: block;">
+
+        <!-- ── Başlık ──────────────────────────────────────────────────────── -->
+        <div class="baslik-arama-konteyner" style="margin-bottom: 15px;">
+            <div style="flex: 1; min-width: 250px;">
+                <h3 style="margin: 0; color: var(--primary);">Güncel Tarama Sonuçları</h3>
+                <p style="font-size: 13px; color: var(--text-muted); margin: 5px 0 0 0;">
+                    Cihaz detaylarını görmek için tıklayın. Bulgulara çift tıklayarak işlem yapabilirsiniz.
+                </p>
+            </div>
+        </div>
+
+        <!-- ── Hızlı Filtre Çubuğu ─────────────────────────────────────────── -->
+        <div class="hizli-filtre-bar"
+             style="display: flex; justify-content: space-between; align-items: center;
+                    flex-wrap: wrap; gap: 15px; margin-bottom: 20px;
+                    background: var(--bg-dark); padding: 12px 20px;
+                    border-radius: 8px; border: 1px solid var(--border-color);">
+
+            <div style="display: flex; gap: 10px; flex-wrap: wrap; flex: 1;">
+                <button class="hizli-filtre-btn"
+                        onclick="document.getElementById('aramaCanliAkordeon').value='CVE, TEHLİKE, KRİTİK';
+                                 akordeonAra('aramaCanliAkordeon','canliAkordeonKonteyner')">
+                    🚨 Sadece CVE ve Kritik
+                </button>
+                <button class="hizli-filtre-btn"
+                        onclick="document.getElementById('aramaCanliAkordeon').value='80, 443, HTTP';
+                                 akordeonAra('aramaCanliAkordeon','canliAkordeonKonteyner')">
+                    🌐 Web Portları
+                </button>
+                <button class="hizli-filtre-btn"
+                        onclick="document.getElementById('aramaCanliAkordeon').value='';
+                                 akordeonAra('aramaCanliAkordeon','canliAkordeonKonteyner')">
+                    🔄 Filtreyi Temizle
+                </button>
+            </div>
+
+            <div style="display: flex; gap: 10px; align-items: center; justify-content: flex-end;">
+                <input type="text"
+                       id="aramaCanliAkordeon"
+                       class="arama-kutusu"
+                       style="margin: 0; width: 280px; padding: 10px 15px;"
+                       onkeyup="akordeonAra('aramaCanliAkordeon','canliAkordeonKonteyner')"
+                       placeholder="🔍 IP, Etiket veya Port Ara...">
+                <div style="width: 1px; height: 35px; background: var(--border-color); margin: 0 5px;"></div>
+                <a href="{{ url_for('reports.html_indir') }}"
+                   class="btn btn-mavi btn-kucuk"
+                   style="padding: 10px 15px;">🌐 HTML Rapor</a>
+                <a href="{{ url_for('reports.rapor_indir') }}"
+                   class="btn btn-yesil btn-kucuk"
+                   style="padding: 10px 15px;">📥 Excel Rapor</a>
+            </div>
+        </div>
+        <!-- /hizli-filtre-bar -->
+
+        <!-- ── Toplu Seçim Kısayol Çubuğu (Bulk Action — Mavi Bar) ────────── -->
+        <!--
+            Sayfa yüklendiğinde display:none'dur.
+            secimKontrol() çağrısında TabCanliSonuc aktifse gösterilir.
+        -->
+        <div id="tumSayfaSecBarCanli"
+             style="display: none; align-items: center; gap: 15px; margin-bottom: 12px;
+                    background: rgba(14,165,233,0.06); border: 1px dashed var(--info);
+                    border-radius: 8px; padding: 10px 18px;">
+            <span style="font-size: 13px; color: var(--info);">
+                💡 <b id="gorunenSatirSayisiCanli">0</b> görünür kayıt var.
+            </span>
+            <button class="btn btn-mavi btn-kucuk"
+                    style="padding: 6px 14px;"
+                    onclick="tumSayfayiSec(true)">
+                ☑️ Tümünü Seç
+            </button>
+            <button class="btn btn-kucuk"
+                    style="padding: 6px 14px; background: var(--bg-dark);
+                           border: 1px solid var(--border-color); color: var(--text-muted);"
+                    onclick="tumSayfayiSec(false)">
+                ✖ Seçimi Kaldır
+            </button>
+        </div>
+        <!-- /tumSayfaSecBarCanli -->
+
+        <!-- ── Akordeon Konteyner ───────────────────────────────────────────── -->
+        <div id="canliAkordeonKonteyner">
+
+            {% if not tablo_verisi %}
+            <!-- Boş durum -->
+            <div style="text-align: center; padding: 40px; color: var(--text-muted);
+                        border: 1px dashed #334155; border-radius: 8px;">
+                Tarama verisi bulunamadı.
+            </div>
+
+            {% else %}
+
+            {% for cihaz in tablo_verisi %}
+            <!-- ── Cihaz Akordeon Kartı ─────────────────────────────────────── -->
+            <div class="akordeon-item" style="margin-bottom: 10px;">
+
+                <!-- Akordeon Başlık Butonu -->
+                <button class="akordeon-baslik"
+                        onclick="this.classList.toggle('aktif');
+                                 this.nextElementSibling.classList.toggle('goster');">
+                    <div style="display: flex; align-items: center;">
+                        <span style="font-size: 18px; margin-right: 15px;">🖥️</span>
+                        <span>
+                            <span style="color: var(--text-main); font-size: 16px;">{{ cihaz.ip }}</span>
+                            {% if cihaz.etiket and cihaz.etiket|trim != "" %}
+                            <span class="etiket-rozet">{{ cihaz.etiket }}</span>
+                            {% endif %}
+                        </span>
+                    </div>
+                    <div style="font-size: 13px; font-weight: normal;">
+                        <span style="color: var(--text-muted);">{{ cihaz.os }}</span>
+                        <span style="background: rgba(159,18,57,0.1); padding: 4px 10px;
+                                     border-radius: 4px; border: 1px solid var(--primary);
+                                     color: var(--primary); font-weight: bold; margin-left: 20px;">
+                            {{ cihaz.bulgular|length }} Bulgu
+                        </span>
+                        <span class="akordeon-arti"></span>
+                    </div>
+                </button>
+                <!-- /akordeon-baslik -->
+
+                <!-- Akordeon İçerik -->
+                <div class="akordeon-icerik">
+                    <table style="width: 100%; border-collapse: collapse;">
+                        <thead>
+                            <tr>
+                                <!-- MASTER CHECKBOX: Bu tablodaki tüm satırları seçer -->
+                                <th style="width: 35px; text-align: center;">
+                                    <input type="checkbox"
+                                           onchange="window.tumKlasoruSec(this)"
+                                           style="cursor: pointer; transform: scale(1.3);">
+                                </th>
+                                <th style="width: 15%;">Port/Protokol</th>
+                                <th style="width: 15%;">Servis</th>
+                                <th style="width: 33%;">Zafiyet / Versiyon</th>
+                                <th style="width: 12%;">Risk Durumu</th>
+                                <th style="width: 130px; text-align: right;">Aksiyon</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                        {% for bulgu in cihaz.bulgular %}
+                           <tr ondblclick="cveVeyaBasitAc(this)"
+                          data-ip="{{ cihaz.ip|e }}"
+                          data-port="{{ bulgu.port|e }}"
+                          data-servis="{{ bulgu.servis|e }}"
+                          data-versiyon="{{ bulgu.versiyon|e }}"
+                          data-risk="{{ bulgu.risk|e }}"
+                          data-durum="{{ 'Çözüldü' if 'GÜVENL' in bulgu.risk.upper() else 'Açık' }}"
+                          data-etiket="{{ cihaz.etiket|e }}"
+                          style="border-bottom: 1px solid var(--border-color);">
+
+                            <!-- SATIR CHECKBOX -->
+                            <td style="text-align: center;">
+                                <input type="checkbox"
+                                       class="satir-secici"
+                                       data-ip="{{ cihaz.ip|e }}"
+                                       data-port="{{ bulgu.port|e }}"
+                                       data-durum="Açık"
+                                       onchange="secimKontrol()"
+                                       style="cursor: pointer; transform: scale(1.3);">
+                            </td>
+
+                            <td style="font-weight: bold; color: #CBD5E1;">
+                                {{ bulgu.port }}
+                                <span style="font-size: 11px; color: var(--text-muted);">({{ bulgu.proto }})</span>
+                            </td>
+
+                            <td style="color: var(--text-muted);">{{ bulgu.servis }}</td>
+
+                            <td>
+                                {% if 'CVE-' in bulgu.versiyon %}
+                                <div style="display: flex; gap: 4px; align-items: center;">
+                                    <span class="cve-etiket" style="margin-right: 5px;">{{ bulgu.versiyon }}</span>
+                                    <a href="https://www.rapid7.com/db/?q={{ bulgu.versiyon }}"
+                                       target="_blank"
+                                       title="Rapid7 (Analiz & Metasploit)"
+                                       style="text-decoration: none; font-size: 15px;
+                                              border: 1px solid #10b981; padding: 2px; border-radius: 3px;">🛡️</a>
+                                    <a href="https://www.exploit-db.com/search?cve={{ bulgu.versiyon|replace('CVE-','') }}"
+                                       target="_blank"
+                                       title="Exploit-DB (Saldırı & PoC)"
+                                       style="text-decoration: none; font-size: 15px;
+                                              border: 1px solid #f59e0b; padding: 2px; border-radius: 3px;">🧨</a>
+                                </div>
+                                {% else %}
+                                {{ bulgu.versiyon }}
+                                {% endif %}
+                            </td>
+
+                            {% set rs_class = 'risk-kritik' if ('KRİTİK' in bulgu.risk or 'TEHLİKE' in bulgu.risk)
+                                              else ('risk-bilgi' if 'BİLGİ' in bulgu.risk
+                                              else 'risk-guvenli') %}
+                            <td class="{{ rs_class }}">{{ bulgu.risk }}</td>
+
+                            <td style="text-align: right; white-space: nowrap;">
+                                <button class="btn btn-mor btn-kucuk ai-analiz-btn"
+                                      data-port="{{ bulgu.port|e }}"
+                                      data-servis="{{ bulgu.servis|e }}"
+                                      data-versiyon="{{ bulgu.versiyon|e }}"
+                                 style="padding: 4px 8px; font-size: 11px;">
+                               🧠 AI Çözüm
+                                </button>
+                                <button class="btn btn-mavi btn-kucuk"
+                                        onclick="cveVeyaBasitAc(this.closest('tr'))"
+                                        style="padding: 4px 8px; font-size: 11px;">
+                                    ✏️ Düzenle
+                                </button>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                <!-- /akordeon-icerik -->
+
+            </div>
+            <!-- /akordeon-item -->
+            {% endfor %}
+
+            {% endif %}
+
+        </div>
+        <!-- /canliAkordeonKonteyner -->
+
+    </div>
+    <!-- /global-panel -->
+</div>
+<!-- /TabCanliSonuc -->

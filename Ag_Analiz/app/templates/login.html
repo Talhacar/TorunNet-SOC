@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TorunNet — Güvenli Giriş</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;900&display=swap" rel="stylesheet">
+    <style>
+        :root { --bg-dark: #020617; --accent: #E11D48; --accent-glow: rgba(225,29,72,0.5); --panel: rgba(15,23,42,0.75); }
+        * { box-sizing: border-box; }
+        body { font-family: 'Outfit', sans-serif; margin: 0; display: flex; height: 100vh; justify-content: center; align-items: center; overflow: hidden; background: radial-gradient(circle at 50% 100%, #1e1b4b, #020617 80%); color: #F8FAFC; }
+        .bg-smoke { position: absolute; width: 200%; height: 200%; background: radial-gradient(circle at center, rgba(30, 27, 75, 0.8), transparent 50%); top: -50%; left: -50%; animation: animateSmoke 30s linear infinite; z-index: 0; pointer-events: none; }
+        @keyframes animateSmoke { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        .login-kutu { background: var(--panel); backdrop-filter: blur(20px); padding: 60px 50px; border-radius: 20px; border: 1px solid rgba(255, 255, 255, 0.05); box-shadow: 0 30px 60px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.1); width: 100%; max-width: 420px; position: relative; text-align: center; z-index: 10; transform: translateY(20px); animation: slideUp 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) forwards; }
+        @keyframes slideUp { to { transform: translateY(0); opacity: 1; } }
+        .login-kutu::before { content: ''; position: absolute; top: 0; left: 10%; width: 80%; height: 3px; background: linear-gradient(90deg, transparent, var(--accent), transparent); box-shadow: 0 0 20px var(--accent-glow); border-bottom-left-radius: 50%; border-bottom-right-radius: 50%; }
+        h2 { margin: 0 0 5px 0; color: #fff; font-size: 36px; font-weight: 900; letter-spacing: 2px; }
+        p { color: #8b9dc3; font-size: 13px; text-transform: uppercase; letter-spacing: 2px; margin-bottom: 40px; font-weight: 600; }
+        .form-grup { margin-bottom: 25px; text-align: left; position: relative; }
+        .form-grup label { display: block; color: #94A3B8; font-size: 11px; margin-bottom: 8px; text-transform: uppercase; font-weight: 900; letter-spacing: 1.5px; transition: 0.3s; }
+        .form-grup input { width: 100%; padding: 16px 20px; box-sizing: border-box; border-radius: 12px; border: 1px solid rgba(255, 255, 255, 0.1); background: rgba(0, 0, 0, 0.4); color: white; font-size: 15px; outline: none; transition: all 0.3s; font-family: 'Outfit', sans-serif; text-align: center; letter-spacing: 2px;}
+        .form-grup input:focus { border-color: var(--accent); box-shadow: 0 0 15px rgba(225, 29, 72, 0.2), inset 0 0 10px rgba(225, 29, 72, 0.1); background: rgba(0, 0, 0, 0.6); }
+        .form-grup input:focus+label, .form-grup input:not(:placeholder-shown)+label { color: var(--accent); }
+        .btn-giris { width: 100%; padding: 18px; background: linear-gradient(135deg, #BE123C 0%, #9F1239 100%); color: white; border: none; border-radius: 12px; font-size: 15px; font-weight: 900; text-transform: uppercase; letter-spacing: 2px; cursor: pointer; transition: 0.3s; box-shadow: 0 10px 25px rgba(159, 18, 57, 0.4); margin-top: 15px; position: relative; overflow: hidden; }
+        .btn-giris:hover { transform: translateY(-3px); box-shadow: 0 15px 35px rgba(159, 18, 57, 0.6); }
+        
+        .mesaj-kutusu { color: #fff; font-size: 13px; font-weight: 600; margin-bottom: 25px; padding: 14px; border-radius: 8px; }
+        .mesaj-kirmizi { background: rgba(225, 29, 72, 0.8); box-shadow: 0 4px 15px rgba(225, 29, 72, 0.3); animation: shake 0.5s cubic-bezier(.36, .07, .19, .97) both; }
+        .mesaj-yesil { background: rgba(16, 185, 129, 0.8); box-shadow: 0 4px 15px rgba(16, 185, 129, 0.3); }
+        @keyframes shake { 10%, 90% { transform: translate3d(-1px, 0, 0); } 20%, 80% { transform: translate3d(2px, 0, 0); } 30%, 50%, 70% { transform: translate3d(-4px, 0, 0); } 40%, 60% { transform: translate3d(4px, 0, 0); } }
+        
+        .kilit-ikon { width: 70px; height: 70px; margin: 0 auto 20px auto; display: flex; align-items: center; justify-content: center; background: rgba(255, 255, 255, 0.03); border-radius: 50%; border: 1px solid rgba(255, 255, 255, 0.05); font-size: 32px; box-shadow: 0 0 30px rgba(225, 29, 72, 0.1); }
+        .footer-text { margin-top: 35px; font-size: 11px; color: #475569; font-weight: 600; letter-spacing: 1px; }
+        .otp-input { text-align: center; letter-spacing: 12px !important; font-size: 26px !important; font-weight: 900; }
+        .qr-kutu { background: #fff; padding: 15px; border-radius: 12px; display: inline-block; margin-bottom: 15px; box-shadow: 0 10px 25px rgba(0,0,0,0.5); }
+    </style>
+</head>
+<body>
+    <div class="bg-smoke"></div>
+    <div class="login-kutu">
+        
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="mesaj-kutusu {{ 'mesaj-yesil' if category == 'success' else 'mesaj-kirmizi' }}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        {% if hata %}<div class="mesaj-kutusu mesaj-kirmizi">⚠️ {{ hata }}</div>{% endif %}
+
+        {% if not step or step == 'login' %}
+            <div class="kilit-ikon">🛡️</div>
+            <h2>TorunNet</h2>
+            <p>Ağ Analiz ve SOC Merkezi</p>
+            
+            <form action="{{ url_for('auth.giris_yap') }}" method="POST">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <div class="form-grup">
+                    <label>Operatör Kimliği</label>
+                    <input type="text" name="kullanici_adi" required autocomplete="off" placeholder="Kullanıcı Adı">
+                </div>
+                <div class="form-grup">
+                    <label>Güvenlik Parolası</label>
+                    <input type="password" name="sifre" required placeholder="••••••••">
+                </div>
+                <button type="submit" class="btn-giris">Sisteme Giriş Yap</button>
+            </form>
+            <div class="footer-text">IP ADRESİNİZ: {{ request.remote_addr }}</div>
+
+        {% elif step == 'otp' %}
+            <div class="kilit-ikon" style="font-size: 36px;">📱</div>
+            <h2>2FA Koruması</h2>
+            <p>Authenticator uygulamasındaki kodu girin</p>
+
+            {% if goster_qr %}
+            <div id="qrAlan" style="margin-bottom: 20px;">
+                <div style="font-size: 12px; color: #fbbf24; margin-bottom: 15px; font-weight: bold;">Cihazınızı şimdi eşleştirin!</div>
+                <div class="qr-kutu"><img src="{{ qr_url }}" alt="QR Kod" width="160" height="160"></div>
+                <div style="font-size: 11px; color: #94a3b8; margin-bottom: 5px;">Veya anahtarı yazın:</div>
+                <code style="background: rgba(0,0,0,0.5); padding: 8px 12px; border-radius: 4px; font-size: 14px; color: #38BDF8;">{{ secret }}</code>
+            </div>
+            {% endif %}
+            
+            <form action="/otp_dogrula" method="POST">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <div class="form-grup"><input type="text" name="otp_kod" class="otp-input" required placeholder="000000" maxlength="6" autocomplete="off" autofocus></div>
+                <button type="submit" class="btn-giris">DOĞRULA VE GİRİŞ YAP</button>
+            </form>
+        {% endif %}
+    </div>
+</body>
+</html>
